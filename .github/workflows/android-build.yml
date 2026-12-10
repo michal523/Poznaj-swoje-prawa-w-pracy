@@ -22,14 +22,19 @@ jobs:
           distribution: temurin
           java-version: '21'
 
-      - name: Skonfiguruj Gradle
-        uses: gradle/actions/setup-gradle@v4
+      - name: Skonfiguruj Android SDK
+        uses: android-actions/setup-android@v3
 
       - name: Zaakceptuj licencje Android SDK
         run: |
-          if [ -d "$ANDROID_HOME/cmdline-tools/latest/bin" ]; then
-            yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null 2>&1 || true
+          SDK_DIR="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          SDKMANAGER="$(find "$SDK_DIR/cmdline-tools" -name sdkmanager 2>/dev/null | head -n 1)"
+          if [ -n "$SDKMANAGER" ]; then
+            yes | "$SDKMANAGER" --licenses > /dev/null 2>&1 || true
           fi
+
+      - name: Skonfiguruj Gradle
+        uses: gradle/actions/setup-gradle@v4
 
       - name: Nadaj uprawnienia wykonywania dla gradlew
         run: chmod +x gradlew
@@ -51,10 +56,10 @@ jobs:
           fi
 
       - name: Uruchom testy jednostkowe i Robolectric
-        run: ./gradlew :app:testDebugUnitTest --no-daemon
+        run: ./gradlew :app:testDebugUnitTest --no-daemon --stacktrace
 
       - name: Zbuduj wersję Debug APK
-        run: ./gradlew :app:assembleDebug --no-daemon
+        run: ./gradlew :app:assembleDebug --no-daemon --stacktrace
 
       - name: Prześlij plik app-debug.apk jako artefakt
         uses: actions/upload-artifact@v4
@@ -63,19 +68,33 @@ jobs:
           path: app/build/outputs/apk/debug/app-debug.apk
           retention-days: 30
 
+      - name: Prześlij raport testów (w razie błędu)
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-reports
+          path: app/build/reports/tests/
+          retention-days: 7
+
       - name: Zbuduj wersję Release APK i AAB (opcjonalnie, jeśli skonfigurowano sekrety)
-        if: ${{ secrets.KEYSTORE_BASE64 != '' && secrets.STORE_PASSWORD != '' && secrets.KEY_PASSWORD != '' }}
+        id: release_build
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
           STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
           KEYSTORE_PATH: ${{ github.workspace }}/my-upload-key.jks
         run: |
-          echo "$KEYSTORE_BASE64" | base64 -d > "$KEYSTORE_PATH"
-          ./gradlew :app:assembleRelease :app:bundleRelease --no-daemon
+          if [ -n "$KEYSTORE_BASE64" ] && [ -n "$STORE_PASSWORD" ] && [ -n "$KEY_PASSWORD" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > "$KEYSTORE_PATH"
+            ./gradlew :app:assembleRelease :app:bundleRelease --no-daemon --stacktrace
+            echo "built=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "Pominięto budowanie Release (brak sekretów KEYSTORE_BASE64, STORE_PASSWORD, KEY_PASSWORD)."
+            echo "built=false" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Prześlij podpisany Release APK i AAB
-        if: ${{ secrets.KEYSTORE_BASE64 != '' && secrets.STORE_PASSWORD != '' && secrets.KEY_PASSWORD != '' }}
+        if: steps.release_build.outputs.built == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: atlas-prawa-release
