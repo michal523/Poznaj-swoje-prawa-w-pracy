@@ -1,5 +1,5 @@
 {
-  "name": "Atlas Prawa",
+  "name": "Atlas Prawa Pracy",
   "description": "Poradnik prawny, baza 407 pytań i quizy do konkursu „Poznaj swoje prawa w pracy” z integracją AI.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]

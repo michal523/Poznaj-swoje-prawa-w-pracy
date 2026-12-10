@@ -1,10 +1,10 @@
-# Atlas Prawa — „Poznaj swoje prawa w pracy”
+# Atlas Prawa Pracy — „Poznaj swoje prawa w pracy”
 
 Aplikacja edukacyjna na Androida (Kotlin + Jetpack Compose + Material 3) przygotowująca do konkursu Państwowej Inspekcji Pracy **„Poznaj swoje prawa w pracy”**.
 
 ## Najważniejsze funkcje
 
-- **Atlas Prawa (Poradnik)**: 16 pastelowych działów tematycznych z wyszukiwarką pojęć i pytań, bazą 407 oficjalnych pytań z etapu szkolnego (`app/src/main/assets/questions_bank.json`), opracowaniami startowymi (`articles_seed.json`) oraz możliwością dodawania własnych artykułów (ręcznie, z opcjonalną ilustracją z galerii, lub przy użyciu generatora AI).
+- **Atlas Prawa Pracy (Poradnik)**: 16 pastelowych działów tematycznych z wyszukiwarką pojęć i pytań, bazą 407 oficjalnych pytań z etapu szkolnego (`app/src/main/assets/questions_bank.json`), opracowaniami startowymi (`articles_seed.json`) oraz możliwością dodawania własnych artykułów (ręcznie, z opcjonalną ilustracją z galerii, lub przy użyciu generatora AI).
 - **Centrum testów**:
   - *Symulacja etapu szkolnego* (losowy zestaw 25 lub 40 pytań z licznikiem czasu i raportem po działach),
   - *Trening działami* (wszystkie 16 działów),
@@ -16,16 +16,19 @@ Aplikacja edukacyjna na Androida (Kotlin + Jetpack Compose + Material 3) przygot
 
 ## Automatyczne budowanie APK na GitHubie (GitHub Actions)
 
-Repozytorium zawiera gotowy workflow **`.github/workflows/android-build.yml`**. Po wypchnięciu kodu na GitHuba:
+Repozytorium zawiera gotowy workflow **`.github/workflows/android-build.yml`**.
 
-1. Wejdź w zakładkę **Actions** w swoim repozytorium na GitHubie.
-2. Wybierz workflow **Android CI - Build Atlas Prawa** (uruchamia się automatycznie przy każdym `push` na `main`/`master` oraz ręcznie przyciskiem **Run workflow**).
-3. Po zakończeniu pracy pobierz gotowy plik instalacyjny **`app-debug.apk`** z sekcji **Artifacts** (`atlas-prawa-debug-apk`).
+### Ważne dla funkcji AI (Firebase)
+Jeśli eksport na GitHuba nie zawiera pliku `app/google-services.json`, funkcje AI zgłoszą błąd braku inicjalizacji `FirebaseApp`. Aby Asystent AI i generatory działały w APK zbudowanym na GitHubie:
+1. Dodaj plik `app/google-services.json` z projektu AI Studio do repozytorium na GitHubie **lub**
+2. W ustawieniach repozytorium (**Settings → Secrets and variables → Actions**) dodaj sekret **`GOOGLE_SERVICES_JSON_BASE64`** z zawartością `app/google-services.json` zakodowaną w Base64 (`base64 -w 0 app/google-services.json`).
 
-### Opcjonalne budowanie wersji podpisanej Release (`.apk` / `.aab`) na GitHubie
+Następnie wejdź w zakładkę **Actions**, uruchom **Android CI - Build Atlas Prawa Pracy** i pobierz gotowy plik **`app-debug.apk`** z sekcji **Artifacts**.
 
-Jeśli chcesz automatycznie budować wersję produkcyjną, dodaj w **Settings → Secrets and variables → Actions** trzy sekrety repozytorium:
-- `KEYSTORE_BASE64` — plik klucza `.jks` zakodowany w Base64 (`base64 -w 0 my-upload-key.jks`),
+### Opcjonalne budowanie wersji podpisanej Release (`.apk` / `.aab`)
+
+Dodaj w **Settings → Secrets and variables → Actions** sekrety:
+- `KEYSTORE_BASE64` — plik klucza `.jks` zakodowany w Base64,
 - `STORE_PASSWORD` — hasło do keystore,
 - `KEY_PASSWORD` — hasło do klucza (`alias = upload`).
 

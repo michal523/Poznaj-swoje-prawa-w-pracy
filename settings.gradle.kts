@@ -22,6 +22,6 @@ dependencyResolutionManagement {
   }
 }
 
-rootProject.name = "Atlas Prawa"
+rootProject.name = "Atlas Prawa Pracy"
 
 include(":app")

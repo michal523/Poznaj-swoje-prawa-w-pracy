@@ -20,10 +20,15 @@ import org.robolectric.annotation.Config
 class ExampleRobolectricTest {
 
     @Test
-    fun `read app name from context`() {
+    fun `read app name and firebase app from context`() {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val appName = context.getString(R.string.app_name)
-        assertEquals("Atlas Prawa", appName)
+        assertEquals("Atlas Prawa Pracy", appName)
+        val googleAppIdRes = context.resources.getIdentifier("google_app_id", "string", context.packageName)
+        if (googleAppIdRes != 0) {
+            val firebaseApp = com.google.firebase.FirebaseApp.initializeApp(context)
+            assertTrue(firebaseApp != null || com.google.firebase.FirebaseApp.getApps(context).isNotEmpty())
+        }
     }
 
     @Test

@@ -263,7 +263,7 @@ private fun AtlasHeroHeader(
             .padding(horizontal = 20.dp, vertical = 14.dp)
     ) {
         Text(
-            text = "ATLAS PRAWA",
+            text = "ATLAS PRAWA PRACY",
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.secondary
         )

@@ -359,8 +359,10 @@ fun formatAiErrorMessage(e: Exception): String {
     val raw = e.localizedMessage.orEmpty()
     val lower = raw.lowercase()
     return when {
+        "not initialized" in lower || "firebaseapp" in lower ->
+            "Brak konfiguracji Firebase w tej kompilacji APK. Upewnij się, że plik app/google-services.json był obecny podczas budowania."
         "app check" in lower || "403" in lower ->
-            "Błąd autoryzacji App Check (HTTP 403). Sprawdź konfigurację projektu Firebase."
+            "Błąd autoryzacji App Check (HTTP 403). Zarejestruj token debugowy w Firebase Console lub zbuduj podpisaną wersję Release."
         "network" in lower || "unable to resolve host" in lower || "failed to connect" in lower ->
             "Brak połączenia z internetem. Funkcje AI wymagają dostępu do sieci (baza 407 pytań i poradnik działają offline)."
         "429" in lower || "quota" in lower ->
