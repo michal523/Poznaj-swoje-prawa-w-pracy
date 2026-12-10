@@ -8,19 +8,32 @@ import com.example.AtlasAppContainer
 import com.example.ai.ChatTurn
 import com.example.ai.LegalAiService
 import com.example.ai.formatAiErrorMessage
+import com.example.data.local.AiProviderProfileEntity
+import com.example.data.local.AiProviderType
 import com.example.data.local.ArticleEntity
 import com.example.data.local.CustomQuizEntity
 import com.example.data.local.QuestionEntity
 import com.example.data.model.ContestCatalog
+import com.example.data.repository.ActiveAiSelection
+import com.example.data.repository.AiConfigStore
 import com.example.data.repository.AtlasRepository
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.util.UUID
+
+data class SavedAiProfileUi(
+    val entity: AiProviderProfileEntity,
+    val providerType: AiProviderType,
+    val maskedKeyHint: String,
+    val isActive: Boolean
+)
 
 data class UiChatMessage(
     val id: String = UUID.randomUUID().toString(),
@@ -43,7 +56,9 @@ data class AiAssistantUiState(
     val messages: List<UiChatMessage> = emptyList(),
     val inputText: String = "",
     val isGeneratingReply: Boolean = false,
-    val actionFeedback: AssistantActionFeedback = AssistantActionFeedback.Idle
+    val actionFeedback: AssistantActionFeedback = AssistantActionFeedback.Idle,
+    val activeAiSelection: ActiveAiSelection = ActiveAiSelection(),
+    val savedProfiles: List<SavedAiProfileUi> = emptyList()
 ) {
     val quickPrompts: List<String> = listOf(
         "Kiedy umowa na czas określony staje się umową na czas nieokreślony?",
@@ -57,24 +72,46 @@ class AiAssistantViewModel(
     private val container: AtlasAppContainer
 ) : ViewModel() {
     private val repository: AtlasRepository = container.repository
+    private val aiConfigStore: AiConfigStore = container.aiConfigStore
     private val aiService: LegalAiService = container.aiService
 
-    private val _uiState = MutableStateFlow(AiAssistantUiState())
-    val uiState: StateFlow<AiAssistantUiState> = _uiState.asStateFlow()
+    private val _baseState = MutableStateFlow(AiAssistantUiState())
+    val uiState: StateFlow<AiAssistantUiState> = combine(
+        _baseState,
+        aiConfigStore.activeSelection,
+        aiConfigStore.profiles
+    ) { base, activeSelection, profiles ->
+        val profileItems = profiles.map { entity ->
+            SavedAiProfileUi(
+                entity = entity,
+                providerType = AiProviderType.fromName(entity.providerType),
+                maskedKeyHint = aiConfigStore.maskedApiKeyHint(entity.id),
+                isActive = activeSelection.profileId == entity.id
+            )
+        }
+        base.copy(
+            activeAiSelection = activeSelection,
+            savedProfiles = profileItems
+        )
+    }.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5000),
+        initialValue = AiAssistantUiState(activeAiSelection = aiConfigStore.activeSelection.value)
+    )
 
     private var activeReplyJob: Job? = null
 
     fun updateInput(text: String) {
-        _uiState.update { it.copy(inputText = text) }
+        _baseState.update { it.copy(inputText = text) }
     }
 
     fun clearFeedback() {
-        _uiState.update { it.copy(actionFeedback = AssistantActionFeedback.Idle) }
+        _baseState.update { it.copy(actionFeedback = AssistantActionFeedback.Idle) }
     }
 
     fun resetConversation() {
         activeReplyJob?.cancel()
-        _uiState.update {
+        _baseState.update {
             it.copy(
                 messages = emptyList(),
                 isGeneratingReply = false,
@@ -83,11 +120,50 @@ class AiAssistantViewModel(
         }
     }
 
-    fun sendMessage(overridePrompt: String? = null) {
-        val rawPrompt = (overridePrompt ?: _uiState.value.inputText).trim()
-        if (rawPrompt.isBlank() || _uiState.value.isGeneratingReply) return
+    fun selectFirebaseModel(modelId: String) {
+        viewModelScope.launch {
+            aiConfigStore.selectFirebaseModel(modelId)
+        }
+    }
 
-        val historyTurns = _uiState.value.messages
+    fun selectAiProfile(profileId: String) {
+        viewModelScope.launch {
+            aiConfigStore.selectProfile(profileId)
+        }
+    }
+
+    fun saveAiProfile(
+        name: String,
+        providerType: AiProviderType,
+        modelId: String,
+        baseUrl: String,
+        apiKey: String,
+        existingId: String? = null
+    ) {
+        viewModelScope.launch {
+            aiConfigStore.saveProfile(
+                name = name,
+                providerType = providerType,
+                modelId = modelId,
+                baseUrl = baseUrl,
+                apiKey = apiKey,
+                activate = true,
+                existingId = existingId
+            )
+        }
+    }
+
+    fun deleteAiProfile(profileId: String) {
+        viewModelScope.launch {
+            aiConfigStore.deleteProfile(profileId)
+        }
+    }
+
+    fun sendMessage(overridePrompt: String? = null) {
+        val rawPrompt = (overridePrompt ?: _baseState.value.inputText).trim()
+        if (rawPrompt.isBlank() || _baseState.value.isGeneratingReply) return
+
+        val historyTurns = _baseState.value.messages
             .filter { !it.isError && it.text.isNotBlank() }
             .map { msg ->
                 ChatTurn(role = if (msg.isUser) "user" else "model", text = msg.text)
@@ -103,7 +179,7 @@ class AiAssistantViewModel(
             promptTopic = rawPrompt
         )
 
-        _uiState.update {
+        _baseState.update {
             it.copy(
                 messages = it.messages + userMsg + placeholderMsg,
                 inputText = if (overridePrompt == null) "" else it.inputText,
@@ -136,7 +212,7 @@ class AiAssistantViewModel(
                     )
                 }
             } finally {
-                _uiState.update { it.copy(isGeneratingReply = false) }
+                _baseState.update { it.copy(isGeneratingReply = false) }
             }
         }
     }
@@ -145,7 +221,7 @@ class AiAssistantViewModel(
         messageId: String,
         transform: (UiChatMessage) -> UiChatMessage
     ) {
-        _uiState.update { state ->
+        _baseState.update { state ->
             state.copy(
                 messages = state.messages.map { msg ->
                     if (msg.id == messageId) transform(msg) else msg
@@ -155,11 +231,11 @@ class AiAssistantViewModel(
     }
 
     fun saveMessageAsArticle(message: UiChatMessage, categoryId: Int = 2) {
-        if (message.text.isBlank() || _uiState.value.actionFeedback == AssistantActionFeedback.Busy) return
+        if (message.text.isBlank() || _baseState.value.actionFeedback == AssistantActionFeedback.Busy) return
         val topic = message.promptTopic.ifBlank { "Zagadnienie prawa pracy" }
         val catName = ContestCatalog.byId(categoryId).name
         viewModelScope.launch {
-            _uiState.update { it.copy(actionFeedback = AssistantActionFeedback.Busy) }
+            _baseState.update { it.copy(actionFeedback = AssistantActionFeedback.Busy) }
             try {
                 val draft = aiService.generateArticleDraft(
                     topic = "$topic (na podstawie wyjaśnień prawa pracy)",
@@ -177,14 +253,14 @@ class AiAssistantViewModel(
                         source = ArticleEntity.SOURCE_AI
                     )
                 )
-                _uiState.update {
+                _baseState.update {
                     it.copy(actionFeedback = AssistantActionFeedback.ArticleSaved(savedId, draft.title))
                 }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
                 Log.e("AiAssistantViewModel", "Failed to convert chat message to article", e)
-                _uiState.update {
+                _baseState.update {
                     it.copy(actionFeedback = AssistantActionFeedback.Error(formatAiErrorMessage(e)))
                 }
             }
@@ -192,11 +268,11 @@ class AiAssistantViewModel(
     }
 
     fun createQuizFromMessage(message: UiChatMessage, categoryId: Int = 2) {
-        if (message.text.isBlank() || _uiState.value.actionFeedback == AssistantActionFeedback.Busy) return
+        if (message.text.isBlank() || _baseState.value.actionFeedback == AssistantActionFeedback.Busy) return
         val topic = message.promptTopic.ifBlank { message.text.take(80) }
         val catName = ContestCatalog.byId(categoryId).name
         viewModelScope.launch {
-            _uiState.update { it.copy(actionFeedback = AssistantActionFeedback.Busy) }
+            _baseState.update { it.copy(actionFeedback = AssistantActionFeedback.Busy) }
             try {
                 val draft = aiService.generateQuizDraft(
                     topic = topic,
@@ -223,14 +299,14 @@ class AiAssistantViewModel(
                     source = CustomQuizEntity.SOURCE_AI,
                     newQuestions = entities
                 )
-                _uiState.update {
+                _baseState.update {
                     it.copy(actionFeedback = AssistantActionFeedback.QuizCreated(quizId, draft.title))
                 }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
                 Log.e("AiAssistantViewModel", "Failed to generate quiz from chat", e)
-                _uiState.update {
+                _baseState.update {
                     it.copy(actionFeedback = AssistantActionFeedback.Error(formatAiErrorMessage(e)))
                 }
             }

@@ -198,3 +198,18 @@ interface QuizSessionDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insert(session: QuizSessionEntity): Long
 }
+
+@Dao
+interface AiProviderDao {
+    @Query("SELECT * FROM ai_profiles ORDER BY createdAt ASC")
+    fun observeAll(): Flow<List<AiProviderProfileEntity>>
+
+    @Query("SELECT * FROM ai_profiles WHERE id = :id LIMIT 1")
+    suspend fun getById(id: String): AiProviderProfileEntity?
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsert(profile: AiProviderProfileEntity)
+
+    @Query("DELETE FROM ai_profiles WHERE id = :id")
+    suspend fun deleteById(id: String)
+}

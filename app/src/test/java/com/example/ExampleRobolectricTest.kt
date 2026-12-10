@@ -54,4 +54,58 @@ class ExampleRobolectricTest {
         assertEquals(0, repo.reviewCount.first())
         assertTrue(repo.masteredCount.first() >= 1)
     }
+
+    @Test
+    fun `ai config store switches firebase models and manages multiple external api profiles`() = runBlocking {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val db = Room.inMemoryDatabaseBuilder(context, AppDatabase::class.java)
+            .allowMainThreadQueries()
+            .build()
+        try {
+            val store = com.example.data.repository.AiConfigStore(context, db.aiProviderDao())
+            val initial = store.resolveActiveSelection()
+            assertTrue(initial.isFirebase)
+            assertEquals("gemini-4-hydrogen", initial.modelId)
+
+            store.selectFirebaseModel("gemini-3.8-flash")
+            assertEquals("gemini-3.8-flash", store.resolveActiveSelection().modelId)
+
+            val openai = store.saveProfile(
+                name = "Mój OpenAI",
+                providerType = com.example.data.local.AiProviderType.OPENAI,
+                modelId = "gpt-4o-mini",
+                baseUrl = "https://api.openai.com/v1",
+                apiKey = "sk-test-1234567890",
+                activate = true
+            )
+            val claude = store.saveProfile(
+                name = "Claude",
+                providerType = com.example.data.local.AiProviderType.ANTHROPIC,
+                modelId = "claude-3-5-haiku-latest",
+                baseUrl = "https://api.anthropic.com/v1",
+                apiKey = "sk-ant-9876543210",
+                activate = true
+            )
+
+            val activeClaude = store.resolveActiveSelection()
+            assertEquals(claude.id, activeClaude.profileId)
+            assertEquals("claude-3-5-haiku-latest", activeClaude.modelId)
+            assertEquals("•••• 3210", store.maskedApiKeyHint(claude.id))
+
+            store.deleteProfile(claude.id)
+            val fallbackSelection = store.resolveActiveSelection()
+            assertEquals(openai.id, fallbackSelection.profileId)
+
+            store.deleteProfile(openai.id)
+            val backToFirebase = store.resolveActiveSelection()
+            assertTrue(backToFirebase.isFirebase)
+
+            val unwrapped = com.example.ai.ExternalAiClient.extractJsonObject(
+                "```json\n{\"title\":\"Urlop wypoczynkowy\"}\n```"
+            )
+            assertEquals("{\"title\":\"Urlop wypoczynkowy\"}", unwrapped)
+        } finally {
+            db.close()
+        }
+    }
 }

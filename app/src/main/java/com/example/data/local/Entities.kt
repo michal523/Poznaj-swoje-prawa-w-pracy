@@ -122,3 +122,71 @@ data class QuizSessionEntity(
     val durationSeconds: Int,
     val completedAt: Long = System.currentTimeMillis()
 )
+
+enum class AiProviderType(
+    val displayName: String,
+    val defaultBaseUrl: String,
+    val defaultModel: String,
+    val suggestedModels: List<String>,
+    val requiresApiKey: Boolean = true
+) {
+    FIREBASE_AI(
+        displayName = "Firebase AI (Wbudowane)",
+        defaultBaseUrl = "",
+        defaultModel = "gemini-4-hydrogen",
+        suggestedModels = listOf("gemini-4-hydrogen", "gemini-3.5-flash-lite", "gemini-3.8-flash"),
+        requiresApiKey = false
+    ),
+    GEMINI_API(
+        displayName = "Gemini API (AI Studio)",
+        defaultBaseUrl = "https://generativelanguage.googleapis.com/v1beta",
+        defaultModel = "gemini-2.5-flash",
+        suggestedModels = listOf("gemini-2.5-flash", "gemini-2.5-pro", "gemini-2.5-flash-lite")
+    ),
+    OPENAI(
+        displayName = "OpenAI",
+        defaultBaseUrl = "https://api.openai.com/v1",
+        defaultModel = "gpt-4o-mini",
+        suggestedModels = listOf("gpt-4o-mini", "gpt-4o", "gpt-4.1-mini")
+    ),
+    ANTHROPIC(
+        displayName = "Anthropic (Claude)",
+        defaultBaseUrl = "https://api.anthropic.com/v1",
+        defaultModel = "claude-3-5-haiku-latest",
+        suggestedModels = listOf("claude-3-5-haiku-latest", "claude-3-7-sonnet-latest")
+    ),
+    GROQ(
+        displayName = "Groq",
+        defaultBaseUrl = "https://api.groq.com/openai/v1",
+        defaultModel = "llama-3.3-70b-versatile",
+        suggestedModels = listOf("llama-3.3-70b-versatile", "llama-3.1-8b-instant")
+    ),
+    OPENROUTER(
+        displayName = "OpenRouter",
+        defaultBaseUrl = "https://openrouter.ai/api/v1",
+        defaultModel = "google/gemini-2.5-flash",
+        suggestedModels = listOf("google/gemini-2.5-flash", "openai/gpt-4o-mini", "anthropic/claude-3.5-sonnet")
+    ),
+    CUSTOM_OPENAI(
+        displayName = "Własne API (OpenAI)",
+        defaultBaseUrl = "https://api.openai.com/v1",
+        defaultModel = "gpt-4o-mini",
+        suggestedModels = listOf("gpt-4o-mini", "llama3.1"),
+        requiresApiKey = false
+    );
+
+    companion object {
+        fun fromName(name: String): AiProviderType =
+            entries.firstOrNull { it.name == name } ?: FIREBASE_AI
+    }
+}
+
+@Entity(tableName = "ai_profiles")
+data class AiProviderProfileEntity(
+    @PrimaryKey val id: String,
+    val name: String,
+    val providerType: String,
+    val modelId: String,
+    val baseUrl: String,
+    val createdAt: Long = System.currentTimeMillis()
+)

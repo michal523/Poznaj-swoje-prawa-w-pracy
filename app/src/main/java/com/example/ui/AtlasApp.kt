@@ -383,7 +383,11 @@ fun AtlasApp(container: AtlasAppContainer) {
                                 quizViewModel.startCustomQuiz(quizId)
                                 navController.navigate(ROUTE_QUIZ_SESSION)
                             },
-                            onDismissFeedback = assistantViewModel::clearFeedback
+                            onDismissFeedback = assistantViewModel::clearFeedback,
+                            onSelectFirebaseModel = assistantViewModel::selectFirebaseModel,
+                            onSelectAiProfile = assistantViewModel::selectAiProfile,
+                            onSaveAiProfile = assistantViewModel::saveAiProfile,
+                            onDeleteAiProfile = assistantViewModel::deleteAiProfile
                         )
                     }
                 }

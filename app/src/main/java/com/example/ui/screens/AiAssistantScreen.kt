@@ -24,7 +24,9 @@ import androidx.compose.material.icons.automirrored.outlined.Send
 import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.BookmarkAdd
 import androidx.compose.material.icons.outlined.DeleteSweep
+import androidx.compose.material.icons.outlined.KeyboardArrowDown
 import androidx.compose.material.icons.outlined.Quiz
+import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
@@ -37,10 +39,16 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.example.data.local.AiProviderType
 import com.example.ui.viewmodel.AiAssistantUiState
 import com.example.ui.viewmodel.AssistantActionFeedback
 import com.example.ui.viewmodel.UiChatMessage
@@ -57,14 +65,37 @@ fun AiAssistantScreen(
     onOpenSavedArticle: (Int) -> Unit,
     onStartGeneratedQuiz: (Int) -> Unit,
     onDismissFeedback: () -> Unit,
+    onSelectFirebaseModel: (String) -> Unit,
+    onSelectAiProfile: (String) -> Unit,
+    onSaveAiProfile: (
+        name: String,
+        providerType: AiProviderType,
+        modelId: String,
+        baseUrl: String,
+        apiKey: String
+    ) -> Unit,
+    onDeleteAiProfile: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val listState = rememberLazyListState()
+    var showModelSheet by remember { mutableStateOf(false) }
 
     LaunchedEffect(uiState.messages.size) {
         if (uiState.messages.isNotEmpty()) {
             listState.animateScrollToItem(uiState.messages.lastIndex)
         }
+    }
+
+    if (showModelSheet) {
+        AiSettingsBottomSheet(
+            activeSelection = uiState.activeAiSelection,
+            savedProfiles = uiState.savedProfiles,
+            onSelectFirebaseModel = onSelectFirebaseModel,
+            onSelectProfile = onSelectAiProfile,
+            onSaveProfile = onSaveAiProfile,
+            onDeleteProfile = onDeleteAiProfile,
+            onDismiss = { showModelSheet = false }
+        )
     }
 
     Box(
@@ -79,34 +110,75 @@ fun AiAssistantScreen(
                 .fillMaxSize()
         ) {
             // Header
-            Row(
+            Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 20.dp, vertical = 14.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
+                    .padding(horizontal = 20.dp, vertical = 12.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                Column {
-                    Text(
-                        text = "ASYSTENT AI",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.secondary
-                    )
-                    Text(
-                        text = "Prawo pracy w pigułce",
-                        style = MaterialTheme.typography.headlineMedium,
-                        color = MaterialTheme.colorScheme.onBackground
-                    )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = "ASYSTENT AI",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.secondary
+                        )
+                        Text(
+                            text = "Prawo pracy w pigułce",
+                            style = MaterialTheme.typography.headlineMedium,
+                            color = MaterialTheme.colorScheme.onBackground
+                        )
+                    }
+                    if (uiState.messages.isNotEmpty()) {
+                        IconButton(
+                            onClick = onResetConversation,
+                            modifier = Modifier.testTag("assistant_reset_button")
+                        ) {
+                            Icon(
+                                imageVector = Icons.Outlined.DeleteSweep,
+                                contentDescription = "Nowa rozmowa",
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
                 }
-                if (uiState.messages.isNotEmpty()) {
-                    IconButton(
-                        onClick = onResetConversation,
-                        modifier = Modifier.testTag("assistant_reset_button")
+
+                // Active Model & API Selector Pill
+                Surface(
+                    onClick = { showModelSheet = true },
+                    modifier = Modifier.testTag("ai_model_selector_chip"),
+                    shape = RoundedCornerShape(12.dp),
+                    color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.65f),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         Icon(
-                            imageVector = Icons.Outlined.DeleteSweep,
-                            contentDescription = "Nowa rozmowa",
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant
+                            imageVector = Icons.Outlined.Tune,
+                            contentDescription = null,
+                            modifier = Modifier.size(17.dp),
+                            tint = MaterialTheme.colorScheme.primary
+                        )
+                        Text(
+                            text = "Model: ${uiState.activeAiSelection.chipLabel}",
+                            style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.onSecondaryContainer,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f, fill = false)
+                        )
+                        Icon(
+                            imageVector = Icons.Outlined.KeyboardArrowDown,
+                            contentDescription = "Zmień model lub API",
+                            modifier = Modifier.size(18.dp),
+                            tint = MaterialTheme.colorScheme.onSecondaryContainer
                         )
                     }
                 }
