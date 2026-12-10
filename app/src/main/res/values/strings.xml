@@ -1,0 +1,19 @@
+<resources>
+    <string name="app_name">Atlas Prawa</string>
+    <string name="contest_subtitle">Poznaj swoje prawa w pracy</string>
+    <string name="nav_atlas">Atlas</string>
+    <string name="nav_quizzes">Quizy</string>
+    <string name="nav_flashcards">Fiszki</string>
+    <string name="nav_assistant">Asystent AI</string>
+    <string name="search_atlas_hint">Szukaj artykułów, pojęć lub pytań…</string>
+    <string name="action_add_article">Dodaj artykuł</string>
+    <string name="action_explain_ai">Wyjaśnij z AI</string>
+    <string name="action_retry">Spróbuj ponownie</string>
+    <string name="action_save">Zapisz</string>
+    <string name="action_cancel">Anuluj</string>
+    <string name="action_back">Wróć</string>
+    <string name="cd_hero_banner">Ilustracja przewodnika Atlas Prawa</string>
+    <string name="cd_search_icon">Szukaj w Atlasie</string>
+    <string name="cd_clear_search">Wyczyść wyszukiwanie</string>
+    <string name="cd_ai_spark">Funkcja sztucznej inteligencji</string>
+</resources>

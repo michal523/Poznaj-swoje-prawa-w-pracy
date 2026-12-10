@@ -1,0 +1,370 @@
+package com.example.ai
+
+import android.util.Log
+import com.example.data.local.QuestionEntity
+import com.google.firebase.Firebase
+import com.google.firebase.ai.GenerativeModel
+import com.google.firebase.ai.ai
+import com.google.firebase.ai.type.Content
+import com.google.firebase.ai.type.QuotaExceededException
+import com.google.firebase.ai.type.RequestTimeoutException
+import com.google.firebase.ai.type.Schema
+import com.google.firebase.ai.type.ServerException
+import com.google.firebase.ai.type.ThinkingLevel
+import com.google.firebase.ai.type.content
+import com.google.firebase.ai.type.generationConfig
+import com.google.firebase.ai.type.thinkingConfig
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.TimeoutCancellationException
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.withTimeout
+import org.json.JSONObject
+
+data class GeneratedArticleDraft(
+    val title: String,
+    val subtitle: String,
+    val legalBasis: String,
+    val readingMinutes: Int,
+    val takeaways: List<String>,
+    val content: String
+)
+
+data class GeneratedQuizQuestionDraft(
+    val questionText: String,
+    val optionA: String,
+    val optionB: String,
+    val optionC: String,
+    val correctIndex: Int,
+    val legalBasis: String,
+    val explanation: String
+)
+
+data class GeneratedQuizDraft(
+    val title: String,
+    val description: String,
+    val questions: List<GeneratedQuizQuestionDraft>
+)
+
+data class ChatTurn(
+    val role: String,
+    val text: String
+)
+
+class LegalAiService {
+    companion object {
+        private const val TAG = "LegalAiService"
+        private const val PRIMARY_MODEL = "gemini-4-hydrogen"
+        private const val FALLBACK_MODEL = "gemini-3.5-flash-lite"
+        private const val PRIMARY_TIMEOUT_MS = 25_000L
+        private const val FALLBACK_TIMEOUT_MS = 35_000L
+
+        private val TRANSIENT_HTTP_STATUS_REGEX = Regex("\\b(?:429|503|504)\\b")
+        private val NON_TRANSIENT_HTTP_STATUS_REGEX = Regex("\\b(?:400|401|403)\\b")
+        private val TRANSIENT_PHRASES = listOf(
+            "unavailable",
+            "overloaded",
+            "high demand",
+            "resource exhausted",
+            "resource_exhausted",
+            "quota",
+            "rate limit",
+            "too many requests",
+            "deadline exceeded"
+        )
+    }
+
+    private val systemPromptContent = content {
+        text(
+            """
+            Jesteś ekspertem polskiego prawa pracy i konkursu Państwowej Inspekcji Pracy
+            „Poznaj swoje prawa w pracy”. Odpowiadasz wyłącznie po polsku, precyzyjnie,
+            przystępnie dla uczniów szkół ponadpodstawowych i zawsze powołujesz się na konkretne
+            akty prawne oraz artykuły (np. Kodeks pracy, ustawa o minimalnym wynagrodzeniu,
+            przepisy BHP, ustawa o zatrudnianiu pracowników tymczasowych).
+            Nie wymyślaj nieistniejących przepisów. Jeśli pytanie wykracza poza prawo pracy,
+            grzecznie to zaznacz i wskaż właściwy zakres.
+            """.trimIndent()
+        )
+    }
+
+    private val articleSchema = Schema.obj(
+        properties = mapOf(
+            "title" to Schema.string("Zwięzły tytuł artykułu do Atlasu Prawa"),
+            "subtitle" to Schema.string("Jednozdaniowe wprowadzenie do tematu"),
+            "legalBasis" to Schema.string("Konkretne artykuły i ustawy, np. Art. 152-168 Kodeksu pracy"),
+            "readingMinutes" to Schema.integer("Szacowany czas czytania w minutach (2-6)"),
+            "takeaways" to Schema.array(
+                items = Schema.string(),
+                description = "3 do 4 krótkich punktów 'W pigułce' przydatnych na konkurs"
+            ),
+            "content" to Schema.string("Przejrzysta, merytoryczna treść artykułu podzielona na akapity (użyj \\n\\n między akapitami)")
+        )
+    )
+
+    private val quizSchema = Schema.obj(
+        properties = mapOf(
+            "title" to Schema.string("Nazwa własnego testu"),
+            "description" to Schema.string("Krótki opis zakresu testu"),
+            "questions" to Schema.array(
+                items = Schema.obj(
+                    properties = mapOf(
+                        "questionText" to Schema.string("Treść pytania jednokrotnego wyboru"),
+                        "optionA" to Schema.string("Odpowiedź A"),
+                        "optionB" to Schema.string("Odpowiedź B"),
+                        "optionC" to Schema.string("Odpowiedź C"),
+                        "correctIndex" to Schema.integer("Indeks poprawnej odpowiedzi: 0 dla A, 1 dla B, 2 dla C"),
+                        "legalBasis" to Schema.string("Podstawa prawna, np. Art. 36 § 1 KP"),
+                        "explanation" to Schema.string("Krótkie wyjaśnienie dlaczego ta odpowiedź jest poprawna")
+                    )
+                ),
+                description = "Lista pytań konkursowych A/B/C"
+            )
+        )
+    )
+
+    private fun textModel(modelName: String, level: ThinkingLevel): GenerativeModel =
+        Firebase.ai.generativeModel(
+            modelName = modelName,
+            systemInstruction = systemPromptContent,
+            generationConfig = generationConfig {
+                thinkingConfig = thinkingConfig {
+                    thinkingLevel = level
+                }
+            }
+        )
+
+    private fun jsonModel(
+        modelName: String,
+        level: ThinkingLevel,
+        schema: Schema,
+        tokens: Int
+    ): GenerativeModel = Firebase.ai.generativeModel(
+        modelName = modelName,
+        systemInstruction = systemPromptContent,
+        generationConfig = generationConfig {
+            responseMimeType = "application/json"
+            responseSchema = schema
+            maxOutputTokens = tokens
+            thinkingConfig = thinkingConfig {
+                thinkingLevel = level
+            }
+        }
+    )
+
+    private val primaryTextModel by lazy { textModel(PRIMARY_MODEL, ThinkingLevel.LOW) }
+    private val fallbackTextModel by lazy { textModel(FALLBACK_MODEL, ThinkingLevel.MINIMAL) }
+
+    private val primaryArticleModel by lazy {
+        jsonModel(PRIMARY_MODEL, ThinkingLevel.LOW, articleSchema, 4096)
+    }
+    private val fallbackArticleModel by lazy {
+        jsonModel(FALLBACK_MODEL, ThinkingLevel.MINIMAL, articleSchema, 4096)
+    }
+
+    private val primaryQuizModel by lazy {
+        jsonModel(PRIMARY_MODEL, ThinkingLevel.LOW, quizSchema, 8192)
+    }
+    private val fallbackQuizModel by lazy {
+        jsonModel(FALLBACK_MODEL, ThinkingLevel.MINIMAL, quizSchema, 8192)
+    }
+
+    private fun isTransientAiFailure(e: Exception): Boolean {
+        if (e is RequestTimeoutException || e is QuotaExceededException) {
+            return true
+        }
+        if (e is ServerException) {
+            val message = e.message.orEmpty().lowercase()
+            if ("app check" in message || NON_TRANSIENT_HTTP_STATUS_REGEX.containsMatchIn(message)) {
+                return false
+            }
+            return TRANSIENT_HTTP_STATUS_REGEX.containsMatchIn(message) ||
+                TRANSIENT_PHRASES.any { it in message }
+        }
+        return false
+    }
+
+    private suspend fun <T> runWithFallback(
+        primary: GenerativeModel,
+        fallback: GenerativeModel,
+        block: suspend (GenerativeModel) -> T
+    ): T {
+        try {
+            return withTimeout(PRIMARY_TIMEOUT_MS) { block(primary) }
+        } catch (e: TimeoutCancellationException) {
+            currentCoroutineContext().ensureActive()
+            Log.w(TAG, "Primary model timed out after ${PRIMARY_TIMEOUT_MS}ms; falling back", e)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            if (!isTransientAiFailure(e)) {
+                throw e
+            }
+            Log.w(TAG, "Primary model hit transient error; falling back", e)
+        }
+        return withTimeout(FALLBACK_TIMEOUT_MS) { block(fallback) }
+    }
+
+    fun streamQuestionExplanation(
+        question: QuestionEntity,
+        selectedOptionIndex: Int?
+    ): Flow<String> = flow {
+        val selectedLabel = selectedOptionIndex?.let { idx ->
+            val letter = listOf("A", "B", "C").getOrElse(idx) { "?" }
+            "$letter) ${question.optionAt(idx)}"
+        } ?: "brak odpowiedzi"
+        val correctLetter = listOf("A", "B", "C").getOrElse(question.correctIndex) { "A" }
+        val prompt = """
+            Wyjaśnij poniższe pytanie z konkursu „Poznaj swoje prawa w pracy”.
+            Pytanie: ${question.questionText}
+            A) ${question.optionA}
+            B) ${question.optionB}
+            C) ${question.optionC}
+            Poprawna odpowiedź: $correctLetter) ${question.optionAt(question.correctIndex)}
+            Odpowiedź użytkownika: $selectedLabel
+
+            Podaj zwięzłą odpowiedź w 3 krótkich częściach:
+            1. Podstawa prawna (konkretny artykuł i ustawa).
+            2. Dlaczego odpowiedź $correctLetter jest poprawna.
+            3. Wskazówka do zapamiętania na konkurs.
+        """.trimIndent()
+
+        val result = runWithFallback(primaryTextModel, fallbackTextModel) { model ->
+            val buffer = StringBuilder()
+            model.generateContentStream(prompt).collect { chunk ->
+                val delta = chunk.text
+                if (!delta.isNullOrEmpty()) {
+                    buffer.append(delta)
+                    emit(buffer.toString())
+                }
+            }
+            buffer.toString()
+        }
+        if (result.isBlank()) {
+            throw IllegalStateException("Model AI zwrócił pustą odpowiedź.")
+        }
+    }
+
+    fun streamChatReply(
+        historyTurns: List<ChatTurn>,
+        userMessage: String
+    ): Flow<String> = flow {
+        val sdkHistory: List<Content> = historyTurns.map { turn ->
+            content(turn.role) { text(turn.text) }
+        }
+        val result = runWithFallback(primaryTextModel, fallbackTextModel) { model ->
+            val chat = model.startChat(history = sdkHistory)
+            val buffer = StringBuilder()
+            chat.sendMessageStream(userMessage).collect { chunk ->
+                val delta = chunk.text
+                if (!delta.isNullOrEmpty()) {
+                    buffer.append(delta)
+                    emit(buffer.toString())
+                }
+            }
+            buffer.toString()
+        }
+        if (result.isBlank()) {
+            throw IllegalStateException("Asystent AI zwrócił pustą odpowiedź.")
+        }
+    }
+
+    suspend fun generateArticleDraft(
+        topic: String,
+        categoryName: String
+    ): GeneratedArticleDraft {
+        val prompt = """
+            Napisz przystępny, merytoryczny artykuł do poradnika „Atlas Prawa”
+            dla działu: $categoryName.
+            Temat artykułu: $topic.
+            Uwzględnij aktualne polskie prawo pracy, podaj dokładną podstawę prawną
+            oraz 3–4 konkretne punkty „W pigułce” pod kątem konkursu PIP.
+        """.trimIndent()
+
+        val jsonText = runWithFallback(primaryArticleModel, fallbackArticleModel) { model ->
+            val buffer = StringBuilder()
+            model.generateContentStream(prompt).collect { chunk ->
+                buffer.append(chunk.text.orEmpty())
+            }
+            buffer.toString()
+        }
+        if (jsonText.isBlank()) {
+            throw IllegalStateException("Model AI nie wygenerował treści artykułu.")
+        }
+        val obj = JSONObject(jsonText)
+        val takeawaysArr = obj.getJSONArray("takeaways")
+        val takeaways = (0 until takeawaysArr.length())
+            .map { takeawaysArr.getString(it).trim() }
+            .filter { it.isNotEmpty() }
+
+        return GeneratedArticleDraft(
+            title = obj.getString("title").trim(),
+            subtitle = obj.getString("subtitle").trim(),
+            legalBasis = obj.getString("legalBasis").trim(),
+            readingMinutes = obj.optInt("readingMinutes", 4).coerceIn(2, 10),
+            takeaways = takeaways,
+            content = obj.getString("content").trim()
+        )
+    }
+
+    suspend fun generateQuizDraft(
+        topic: String,
+        categoryName: String,
+        questionCount: Int
+    ): GeneratedQuizDraft {
+        val safeCount = questionCount.coerceIn(3, 10)
+        val prompt = """
+            Wygeneruj zestaw $safeCount pytań konkursowych w stylu konkursu PIP
+            „Poznaj swoje prawa w pracy” z działu: $categoryName.
+            Temat przewodni: $topic.
+            Każde pytanie musi mieć dokładnie 3 opcje odpowiedzi (A, B, C), jedną poprawną
+            odpowiedź (correctIndex 0, 1 lub 2), podstawę prawną oraz krótkie wyjaśnienie.
+        """.trimIndent()
+
+        val jsonText = runWithFallback(primaryQuizModel, fallbackQuizModel) { model ->
+            val buffer = StringBuilder()
+            model.generateContentStream(prompt).collect { chunk ->
+                buffer.append(chunk.text.orEmpty())
+            }
+            buffer.toString()
+        }
+        if (jsonText.isBlank()) {
+            throw IllegalStateException("Model AI nie wygenerował pytań testu.")
+        }
+        val obj = JSONObject(jsonText)
+        val questionsArr = obj.getJSONArray("questions")
+        val questions = (0 until questionsArr.length()).map { i ->
+            val q = questionsArr.getJSONObject(i)
+            GeneratedQuizQuestionDraft(
+                questionText = q.getString("questionText").trim(),
+                optionA = q.getString("optionA").trim(),
+                optionB = q.getString("optionB").trim(),
+                optionC = q.getString("optionC").trim(),
+                correctIndex = q.optInt("correctIndex", 0).coerceIn(0, 2),
+                legalBasis = q.optString("legalBasis", "").trim(),
+                explanation = q.optString("explanation", "").trim()
+            )
+        }
+        return GeneratedQuizDraft(
+            title = obj.getString("title").trim(),
+            description = obj.getString("description").trim(),
+            questions = questions
+        )
+    }
+}
+
+fun formatAiErrorMessage(e: Exception): String {
+    val raw = e.localizedMessage.orEmpty()
+    val lower = raw.lowercase()
+    return when {
+        "app check" in lower || "403" in lower ->
+            "Błąd autoryzacji App Check (HTTP 403). Sprawdź konfigurację projektu Firebase."
+        "network" in lower || "unable to resolve host" in lower || "failed to connect" in lower ->
+            "Brak połączenia z internetem. Funkcje AI wymagają dostępu do sieci (baza 407 pytań i poradnik działają offline)."
+        "429" in lower || "quota" in lower ->
+            "Przekroczono chwilowy limit zapytań AI. Odczekaj chwilę i spróbuj ponownie."
+        else -> raw.ifBlank { "Nie udało się uzyskać odpowiedzi z modelu AI." }
+    }
+}
