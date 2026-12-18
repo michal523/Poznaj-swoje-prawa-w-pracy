@@ -1,0 +1,60 @@
+name: Deploy Web - Atlas Prawa Pracy (GitHub Pages)
+
+on:
+  push:
+    branches: [ main, master ]
+    paths:
+      - 'web/**'
+      - 'app/src/main/assets/questions_bank.json'
+      - 'app/src/main/assets/articles_seed.json'
+      - 'app/src/main/res/drawable/img_atlas_hero_*.jpg'
+      - 'app/src/main/res/drawable/ic_atlas_symbol_*.jpg'
+      - '.github/workflows/deploy-web.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build-and-deploy:
+    name: Publikacja wersji webowej na GitHub Pages
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Pobierz kod z repozytorium
+        uses: actions/checkout@v4
+
+      - name: Przygotuj statyczną paczkę strony (_site)
+        run: |
+          rm -rf _site
+          mkdir -p _site/data _site/assets
+          cp -r web/* _site/
+          # Wspólne źródło prawdy z aplikacji Android
+          cp app/src/main/assets/questions_bank.json _site/data/questions_bank.json
+          cp app/src/main/assets/articles_seed.json _site/data/articles_seed.json
+          HERO_IMG="$(ls app/src/main/res/drawable/img_atlas_hero_*.jpg 2>/dev/null | head -n 1 || true)"
+          if [ -n "$HERO_IMG" ]; then cp "$HERO_IMG" _site/assets/hero.jpg; fi
+          SYMBOL_IMG="$(ls app/src/main/res/drawable/ic_atlas_symbol_*.jpg 2>/dev/null | head -n 1 || true)"
+          if [ -n "$SYMBOL_IMG" ]; then cp "$SYMBOL_IMG" _site/assets/symbol.jpg; fi
+          touch _site/.nojekyll
+
+      - name: Skonfiguruj GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Prześlij artefakt strony
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - name: Opublikuj na GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

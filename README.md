@@ -48,3 +48,19 @@ base64 -d debug.keystore.base64 > debug.keystore
 ```
 
 Gotowy plik APK pojawi się w `app/build/outputs/apk/debug/app-debug.apk`.
+
+## Wersja webowa (laptop / przeglądarka — darmowy GitHub Pages)
+
+W folderze **`web/`** znajduje się pełny odpowiednik webowy aplikacji (**Atlas**, **Quizy**, **Fiszki 3D** oraz **Asystent AI** z wyborem modelu i wieloma kluczami API). Aplikacja na Androida pozostaje nienaruszona, a obie wersje korzystają z jednej wspólnej bazy 407 pytań i 18 artykułów.
+
+### Bezpieczeństwo i prywatność (BYOK)
+- W kodzie strony **nie ma żadnych Twoich kluczy API** ani logowania.
+- Każdy użytkownik (Ty na laptopie i znajomi u siebie) wpisuje własny klucz API (np. darmowy klucz Gemini z Google AI Studio, Groq, OpenAI, OpenRouter, Claude lub lokalna Ollama).
+- Postępy nauki, własne artykuły, testy oraz klucze API zapisują się **wyłącznie lokalnie w przeglądarce** (`localStorage`). Eksport kopii zapasowej JSON świadomie **nie zawiera** kluczy API.
+
+### Jak włączyć darmowy link (jednorazowo na GitHubie)
+1. Upewnij się, że repozytorium ma widoczność **Public** (darmowy GitHub Pages bez opłat).
+2. Wejdź w **Settings → Pages**.
+3. W sekcji **Build and deployment → Source** wybierz **GitHub Actions**.
+4. Workflow **Deploy Web - Atlas Prawa Pracy (GitHub Pages)** automatycznie opublikuje stronę i wyświetli gotowy adres `https://<twoj-login>.github.io/<nazwa-repo>/`.
+
