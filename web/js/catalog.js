@@ -19,6 +19,11 @@ export const CATEGORIES = [
   { id: 16, name: 'Bezpieczeństwo i higiena pracy', shortName: 'BHP', description: 'Szkolenia, badania lekarskie, ryzyko zawodowe, wypadki i ergonomia.', legalScope: 'Art. 207–237(15) KP' }
 ];
 
+export const ALL_CATEGORIES = [
+  ...CATEGORIES,
+  { id: 17, name: 'Wiedza ogólna', shortName: 'Poza bazą 407', description: 'Poza bazą 407 • Umowy cywilne, mobbing 2026, sygnaliści, akta A–E, związki i spory zbiorowe.', legalScope: 'Etap okręgowy i centralny', isExtended: true }
+];
+
 const PASTELS_LIGHT = [
   { bg: '#E6ECFA', fg: '#1F3054', border: '#CBD7F2', accent: '#4A66A0' },
   { bg: '#E2F2EA', fg: '#183D2D', border: '#C5E3D4', accent: '#3A7B5E' },
@@ -35,7 +40,8 @@ const PASTELS_LIGHT = [
   { bg: '#ECF3E0', fg: '#2C3E16', border: '#D6E4BF', accent: '#618235' },
   { bg: '#F9E7E3', fg: '#4C221A', border: '#F0C9C1', accent: '#A85242' },
   { bg: '#FBE5E9', fg: '#4F1B26', border: '#F2C6CE', accent: '#A94458' },
-  { bg: '#E5F4E8', fg: '#194123', border: '#C8E7CE', accent: '#3B854B' }
+  { bg: '#E5F4E8', fg: '#194123', border: '#C8E7CE', accent: '#3B854B' },
+  { bg: '#EAE7F7', fg: '#2D2152', border: '#CEC6EE', accent: '#5D48A3' }
 ];
 
 const PASTELS_DARK = [
@@ -54,15 +60,16 @@ const PASTELS_DARK = [
   { bg: '#2B381B', fg: '#E3EFCF', border: '#42572A', accent: '#9EC76B' },
   { bg: '#40221C', fg: '#F7DAD4', border: '#61342C', accent: '#E08E7E' },
   { bg: '#421E26', fg: '#FAD5DC', border: '#632E3A', accent: '#E38699' },
-  { bg: '#1E3824', fg: '#D4F0D9', border: '#2E5738', accent: '#7CCB8C' }
+  { bg: '#1E3824', fg: '#D4F0D9', border: '#2E5738', accent: '#7CCB8C' },
+  { bg: '#2B2445', fg: '#E1DAF8', border: '#463A70', accent: '#A894EB' }
 ];
 
 export function categoryById(id) {
-  return CATEGORIES.find((c) => c.id === Number(id)) || CATEGORIES[0];
+  return ALL_CATEGORIES.find((c) => c.id === Number(id)) || CATEGORIES[0];
 }
 
 export function pastelForCategory(id, isDark) {
-  const idx = Math.max(0, Math.min(15, (Number(id) || 1) - 1));
+  const idx = Math.max(0, Math.min(16, (Number(id) || 1) - 1));
   return isDark ? PASTELS_DARK[idx] : PASTELS_LIGHT[idx];
 }
 

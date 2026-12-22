@@ -7,6 +7,7 @@ on:
       - 'web/**'
       - 'app/src/main/assets/questions_bank.json'
       - 'app/src/main/assets/articles_seed.json'
+      - 'app/src/main/assets/lessons_seed.json'
       - 'app/src/main/res/drawable/img_atlas_hero_*.jpg'
       - 'app/src/main/res/drawable/ic_atlas_symbol_*.jpg'
       - '.github/workflows/deploy-web.yml'
@@ -41,6 +42,7 @@ jobs:
           # Wspólne źródło prawdy z aplikacji Android
           cp app/src/main/assets/questions_bank.json _site/data/questions_bank.json
           cp app/src/main/assets/articles_seed.json _site/data/articles_seed.json
+          cp app/src/main/assets/lessons_seed.json _site/data/lessons_seed.json
           HERO_IMG="$(ls app/src/main/res/drawable/img_atlas_hero_*.jpg 2>/dev/null | head -n 1 || true)"
           if [ -n "$HERO_IMG" ]; then cp "$HERO_IMG" _site/assets/hero.jpg; fi
           SYMBOL_IMG="$(ls app/src/main/res/drawable/ic_atlas_symbol_*.jpg 2>/dev/null | head -n 1 || true)"

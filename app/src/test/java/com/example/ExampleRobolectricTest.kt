@@ -108,4 +108,148 @@ class ExampleRobolectricTest {
             db.close()
         }
     }
+
+    @Test
+    fun `all 407 official questions have offline explanations legal basis tip and valid lessonId`() = runBlocking {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val questions = AppDatabase.loadSeedQuestions(context)
+
+        assertEquals(407, questions.size)
+        questions.forEach { q ->
+            assertTrue("Question ${q.id} missing legalBasis", !q.legalBasis.isNullOrBlank())
+            assertTrue("Question ${q.id} missing explanation", !q.explanation.isNullOrBlank())
+            assertTrue("Question ${q.id} missing tip", !q.tip.isNullOrBlank())
+            assertTrue("Question ${q.id} invalid lessonId=${q.lessonId}", q.lessonId in 1..34)
+        }
+    }
+
+    @Test
+    fun `lessons_seed contains 38 lessons covering 407 unique official questions and 28 extended questions`() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val lessons = com.example.data.model.LessonsLoader.loadFromAssets(context)
+
+        assertEquals(38, lessons.size)
+        val official = lessons.filter { !it.isExtended }
+        val extended = lessons.filter { it.isExtended }
+        assertEquals(34, official.size)
+        assertEquals(4, extended.size)
+
+        val mappedOfficialIds = official.flatMap { it.questionIds }
+        assertEquals(407, mappedOfficialIds.size)
+        assertEquals(407, mappedOfficialIds.toSet().size)
+        assertEquals((1..407).toSet(), mappedOfficialIds.toSet())
+
+        val extraQuestions = extended.flatMap { it.extraQuestions }
+        assertEquals(28, extraQuestions.size)
+        assertEquals((9001..9028).toSet(), extraQuestions.map { it.id }.toSet())
+        extraQuestions.forEach { eq ->
+            assertEquals(17, eq.categoryId)
+            assertTrue(eq.legalBasis.isNotBlank())
+            assertTrue(eq.explanation.isNotBlank())
+            assertTrue(eq.tip.isNotBlank())
+        }
+    }
+
+    @Test
+    fun `lesson progress persists and extended questions do not pollute official 407 stats`() = runBlocking {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val db = Room.inMemoryDatabaseBuilder(context, AppDatabase::class.java)
+            .allowMainThreadQueries()
+            .build()
+        try {
+            val repo = AtlasRepository(db)
+            val lessons = com.example.data.model.LessonsLoader.loadFromAssets(context)
+            val extendedLesson = lessons.first { it.isExtended }
+            val extraQuestion = extendedLesson.extraQuestionEntities().first()
+
+            // Extended question answer must NOT affect official counts
+            repo.recordAnswer(extraQuestion.id, isCorrect = false, isExtended = extraQuestion.isExtended)
+            repo.setFlashcardStatus(extraQuestion.id, mastered = true, isExtended = extraQuestion.isExtended)
+            assertEquals(0, repo.reviewCount.first())
+            assertEquals(0, repo.answeredCount.first())
+            assertEquals(0, repo.flashcardMasteredCount.first())
+
+            // Lesson progress persists read state and keeps best quiz score
+            repo.markLessonRead(extendedLesson.id, read = true)
+            repo.recordLessonAttempt(extendedLesson.id, correct = 5, total = 7)
+            repo.recordLessonAttempt(extendedLesson.id, correct = 3, total = 7)
+
+            val saved = repo.lessonProgress.first().first { it.lessonId == extendedLesson.id }
+            assertTrue(saved.isRead)
+            assertEquals(2, saved.attempts)
+            assertEquals(5, saved.bestCorrect)
+            assertEquals(7, saved.bestTotal)
+        } finally {
+            db.close()
+        }
+    }
+
+    @Test
+    fun `migration 2 to 3 adds columns and lesson_progress table while preserving user data`() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val dbName = "migration_v2_to_v3_test.db"
+        context.deleteDatabase(dbName)
+        try {
+            val v2Db = android.database.sqlite.SQLiteDatabase.openOrCreateDatabase(
+                context.getDatabasePath(dbName),
+                null
+            )
+            v2Db.execSQL(
+                """
+                CREATE TABLE `questions` (
+                    `id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                    `categoryId` INTEGER NOT NULL,
+                    `questionText` TEXT NOT NULL,
+                    `optionA` TEXT NOT NULL,
+                    `optionB` TEXT NOT NULL,
+                    `optionC` TEXT NOT NULL,
+                    `correctIndex` INTEGER NOT NULL,
+                    `source` TEXT NOT NULL,
+                    `explanation` TEXT,
+                    `legalBasis` TEXT,
+                    `createdAt` INTEGER NOT NULL
+                )
+                """.trimIndent()
+            )
+            v2Db.execSQL(
+                """
+                INSERT INTO `questions`
+                (`id`, `categoryId`, `questionText`, `optionA`, `optionB`, `optionC`, `correctIndex`, `source`, `createdAt`)
+                VALUES (1, 1, 'Pytanie testowe', 'A', 'B', 'C', 0, 'OFFICIAL', 1700000000000)
+                """.trimIndent()
+            )
+            val supportDb = androidx.sqlite.db.framework.FrameworkSQLiteOpenHelperFactory().create(
+                androidx.sqlite.db.SupportSQLiteOpenHelper.Configuration.builder(context)
+                    .name(dbName)
+                    .callback(object : androidx.sqlite.db.SupportSQLiteOpenHelper.Callback(2) {
+                        override fun onCreate(db: androidx.sqlite.db.SupportSQLiteDatabase) = Unit
+                        override fun onUpgrade(db: androidx.sqlite.db.SupportSQLiteDatabase, oldV: Int, newV: Int) = Unit
+                    })
+                    .build()
+            ).writableDatabase
+
+            AppDatabase.MIGRATION_2_3.migrate(supportDb)
+
+            supportDb.query("SELECT id, lessonId, tip, updateNote FROM questions WHERE id = 1").use { c ->
+                assertTrue(c.moveToFirst())
+                assertEquals(1, c.getInt(0))
+                assertEquals(0, c.getInt(1))
+                assertTrue(c.isNull(2))
+                assertTrue(c.isNull(3))
+            }
+            supportDb.execSQL(
+                "INSERT INTO lesson_progress (lessonId, isRead, bestCorrect, bestTotal, attempts, completedAt) VALUES (1, 1, 10, 10, 1, 1700000000000)"
+            )
+            supportDb.query("SELECT lessonId, isRead, bestCorrect FROM lesson_progress WHERE lessonId = 1").use { c ->
+                assertTrue(c.moveToFirst())
+                assertEquals(1, c.getInt(0))
+                assertEquals(1, c.getInt(1))
+                assertEquals(10, c.getInt(2))
+            }
+            supportDb.close()
+            v2Db.close()
+        } finally {
+            context.deleteDatabase(dbName)
+        }
+    }
 }

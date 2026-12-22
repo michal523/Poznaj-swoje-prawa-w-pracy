@@ -51,7 +51,9 @@ import androidx.compose.ui.unit.dp
 import com.example.R
 import com.example.data.model.ContestCatalog
 import com.example.ui.components.AiExplanationPanel
+import com.example.ui.components.AiFollowUpDrawer
 import com.example.ui.components.CategoryBadge
+import com.example.ui.components.OfflineExplanationCard
 import com.example.ui.viewmodel.QuizSessionUiState
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -62,6 +64,9 @@ fun QuizSessionScreen(
     onNextQuestion: () -> Unit,
     onPreviousQuestion: () -> Unit,
     onExplainWithAi: () -> Unit,
+    onFollowUpInputChange: (String) -> Unit,
+    onSendFollowUp: (String?) -> Unit,
+    onClearFollowUp: () -> Unit,
     onFinishEarly: () -> Unit,
     onExit: () -> Unit,
     modifier: Modifier = Modifier
@@ -301,6 +306,11 @@ fun QuizSessionScreen(
                 }
 
                 if (isAnswered) {
+                    OfflineExplanationCard(
+                        question = question,
+                        isCorrect = selectedOption == question.correctIndex
+                    )
+
                     OutlinedButton(
                         onClick = onExplainWithAi,
                         modifier = Modifier
@@ -321,6 +331,19 @@ fun QuizSessionScreen(
                         state = sessionState.aiExplanationState,
                         onRetry = onExplainWithAi
                     )
+
+                    if (sessionState.isAiDrawerOpen) {
+                        AiFollowUpDrawer(
+                            turns = sessionState.aiFollowUpTurns,
+                            input = sessionState.aiFollowUpInput,
+                            isSending = sessionState.aiFollowUpSending,
+                            streamingText = sessionState.aiFollowUpStreaming,
+                            errorMessage = sessionState.aiFollowUpError,
+                            onInputChange = onFollowUpInputChange,
+                            onSend = onSendFollowUp,
+                            onClear = onClearFollowUp
+                        )
+                    }
                 }
 
                 Row(
@@ -508,6 +531,22 @@ private fun QuizResultsView(
                                     color = MaterialTheme.colorScheme.tertiary,
                                     fontWeight = FontWeight.Medium
                                 )
+                                if (!q.legalBasis.isNullOrBlank()) {
+                                    Spacer(modifier = Modifier.height(4.dp))
+                                    Text(
+                                        text = q.legalBasis,
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.primary
+                                    )
+                                }
+                                if (!q.explanation.isNullOrBlank()) {
+                                    Spacer(modifier = Modifier.height(4.dp))
+                                    Text(
+                                        text = q.explanation,
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
                             }
                         }
                     }

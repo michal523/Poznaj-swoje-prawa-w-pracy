@@ -1,13 +1,14 @@
 <resources>
     <string name="app_name">Atlas Prawa Pracy</string>
     <string name="contest_subtitle">Poznaj swoje prawa w pracy</string>
+    <string name="nav_course">Kurs</string>
     <string name="nav_atlas">Atlas</string>
     <string name="nav_quizzes">Quizy</string>
     <string name="nav_flashcards">Fiszki</string>
-    <string name="nav_assistant">Asystent AI</string>
+    <string name="nav_assistant">Asystent</string>
     <string name="search_atlas_hint">Szukaj artykułów, pojęć lub pytań…</string>
     <string name="action_add_article">Dodaj artykuł</string>
-    <string name="action_explain_ai">Wyjaśnij z AI</string>
+    <string name="action_explain_ai">Pogłęb i dopytaj AI</string>
     <string name="action_retry">Spróbuj ponownie</string>
     <string name="action_save">Zapisz</string>
     <string name="action_cancel">Anuluj</string>

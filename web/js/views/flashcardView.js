@@ -1,5 +1,5 @@
 import { CATEGORIES, categoryById, pastelForCategory } from '../catalog.js';
-import { streamQuestionExplanation, formatAiError } from '../aiClient.js';
+import { renderOfflineExplanationCard, createAiFollowUpController } from './aiFollowUpPanel.js';
 import { clear, h, svgIcon, ICONS } from '../dom.js';
 
 export function createFlashcardView({ store, onOpenSettings }) {
@@ -8,20 +8,13 @@ export function createFlashcardView({ store, onOpenSettings }) {
     needsReviewOnly: false,
     deck: [],
     index: 0,
-    flipped: false,
-    aiText: '',
-    aiLoading: false,
-    aiError: ''
+    flipped: false
   };
-  let abortController = null;
+  const followUp = createAiFollowUpController({ store, onOpenSettings });
   const container = h('div', { className: 'flashcard-shell' });
 
   function cancelAi() {
-    if (abortController) {
-      abortController.abort();
-      abortController = null;
-    }
-    state.aiLoading = false;
+    followUp.cancel();
   }
 
   function rebuildDeck(shuffle = false) {
@@ -42,8 +35,6 @@ export function createFlashcardView({ store, onOpenSettings }) {
     state.deck = pool;
     state.index = 0;
     state.flipped = false;
-    state.aiText = '';
-    state.aiError = '';
   }
 
   function currentCard() {
@@ -56,16 +47,13 @@ export function createFlashcardView({ store, onOpenSettings }) {
     const next = (state.index + delta + state.deck.length) % state.deck.length;
     state.index = next;
     state.flipped = false;
-    state.aiText = '';
-    state.aiError = '';
     render();
   }
 
   function flip() {
     if (!currentCard()) return;
     state.flipped = !state.flipped;
-    const inner = container.querySelector('.flashcard-inner');
-    if (inner) inner.classList.toggle('flipped', state.flipped);
+    render();
   }
 
   function mark(mastered) {
@@ -77,55 +65,9 @@ export function createFlashcardView({ store, onOpenSettings }) {
       state.deck = state.deck.filter((q) => q.id !== card.id);
       state.index = Math.min(prevIdx, Math.max(0, state.deck.length - 1));
       state.flipped = false;
-      state.aiText = '';
-      state.aiError = '';
       render();
     } else {
       step(1);
-    }
-  }
-
-  async function explainCard() {
-    const card = currentCard();
-    if (!card) return;
-    const cached = store.getProgress(card.id)?.explanation;
-    if (cached) {
-      state.aiText = cached;
-      state.aiError = '';
-      render();
-      return;
-    }
-    const profile = store.getActiveAiProfile();
-    if (!profile) {
-      onOpenSettings();
-      return;
-    }
-    cancelAi();
-    abortController = new AbortController();
-    state.aiLoading = true;
-    state.aiText = '';
-    state.aiError = '';
-    render();
-    try {
-      const final = await streamQuestionExplanation({
-        profile,
-        question: card,
-        selectedOptionIndex: null,
-        signal: abortController.signal,
-        onChunk: (partial) => {
-          state.aiText = partial;
-          const box = container.querySelector('.ai-explain-box');
-          if (box) box.textContent = partial;
-        }
-      });
-      state.aiText = final;
-      store.saveAiExplanation(card.id, final);
-    } catch (err) {
-      if (err?.name !== 'AbortError') state.aiError = formatAiError(err);
-    } finally {
-      state.aiLoading = false;
-      abortController = null;
-      render();
     }
   }
 
@@ -271,7 +213,7 @@ export function createFlashcardView({ store, onOpenSettings }) {
             h('span', { style: { fontSize: '12.5px', color: 'var(--ink-muted)', fontWeight: '600' } }, `Pytanie #${card.id}`)
           ),
           h('div', { className: 'flashcard-content' }, answerText),
-          h('div', { className: 'flashcard-hint' }, cat.legalScope)
+          h('div', { className: 'flashcard-hint' }, card.legalBasis || cat.legalScope)
         )
       )
     );
@@ -285,28 +227,28 @@ export function createFlashcardView({ store, onOpenSettings }) {
       h('button', { type: 'button', className: 'btn btn-outline', onClick: () => step(1) }, 'Następna →')
     );
 
-    const aiBar = h(
-      'div',
-      { style: { marginTop: '14px', textAlign: 'center' } },
-      h(
-        'button',
-        {
-          type: 'button',
-          className: 'btn btn-tonal btn-sm',
-          disabled: state.aiLoading,
-          onClick: explainCard
-        },
-        state.aiLoading ? h('span', { className: 'spinner sm' }) : svgIcon(ICONS.assistant),
-        state.aiLoading ? 'Wyjaśniam…' : 'Wyjaśnij z AI'
-      )
-    );
+    const followUpNode = followUp.renderPanel({
+      question: card,
+      selectedIndex: null,
+      onUpdate: (streamOnly) => {
+        if (streamOnly) {
+          const drawer = container.querySelector('.followup-drawer');
+          if (drawer && typeof drawer.__patchStream === 'function') {
+            drawer.__patchStream();
+            return;
+          }
+        }
+        render();
+      }
+    });
 
     container.appendChild(stage);
     container.appendChild(actions);
-    container.appendChild(aiBar);
-
-    if (state.aiText) container.appendChild(h('div', { className: 'ai-explain-box' }, state.aiText));
-    if (state.aiError) container.appendChild(h('div', { className: 'error-banner', style: { marginTop: '12px' } }, state.aiError));
+    if (state.flipped) {
+      const offlineCard = renderOfflineExplanationCard(card);
+      if (offlineCard) container.appendChild(offlineCard);
+    }
+    container.appendChild(followUpNode);
 
     container.appendChild(
       h(

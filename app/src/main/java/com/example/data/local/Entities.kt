@@ -28,8 +28,14 @@ data class QuestionEntity(
     val source: String = SOURCE_OFFICIAL,
     val explanation: String? = null,
     val legalBasis: String? = null,
+    val lessonId: Int = 0,
+    val tip: String? = null,
+    val updateNote: String? = null,
     val createdAt: Long = System.currentTimeMillis()
 ) {
+    val isExtended: Boolean
+        get() = source == SOURCE_EXTENDED || id >= 9000 || categoryId == 17
+
     fun optionAt(index: Int): String = when (index) {
         0 -> optionA
         1 -> optionB
@@ -40,6 +46,7 @@ data class QuestionEntity(
         const val SOURCE_OFFICIAL = "OFFICIAL"
         const val SOURCE_USER = "USER"
         const val SOURCE_AI = "AI"
+        const val SOURCE_EXTENDED = "EXTENDED"
     }
 }
 
@@ -189,4 +196,14 @@ data class AiProviderProfileEntity(
     val modelId: String,
     val baseUrl: String,
     val createdAt: Long = System.currentTimeMillis()
+)
+
+@Entity(tableName = "lesson_progress")
+data class LessonProgressEntity(
+    @PrimaryKey val lessonId: Int,
+    val isRead: Boolean = false,
+    val bestCorrect: Int = 0,
+    val bestTotal: Int = 0,
+    val attempts: Int = 0,
+    val completedAt: Long = 0L
 )

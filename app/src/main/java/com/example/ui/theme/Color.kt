@@ -83,7 +83,9 @@ private val CategoryPastelsLight = listOf(
     // 15: Wykroczenia — Dusty Coral
     CategoryPastelStyle(Color(0xFFFBE5E9), Color(0xFF4F1B26), Color(0xFFF2C6CE), Color(0xFFA94458)),
     // 16: Bezpieczeństwo i higiena pracy — Fresh Pistachio
-    CategoryPastelStyle(Color(0xFFE5F4E8), Color(0xFF194123), Color(0xFFC8E7CE), Color(0xFF3B854B))
+    CategoryPastelStyle(Color(0xFFE5F4E8), Color(0xFF194123), Color(0xFFC8E7CE), Color(0xFF3B854B)),
+    // 17: Wiedza ogólna (Poza bazą 407) — Soft Iris
+    CategoryPastelStyle(Color(0xFFEAE7F7), Color(0xFF2B2445), Color(0xFFD2CBEA), Color(0xFF5E4EA1))
 )
 
 private val CategoryPastelsDark = listOf(
@@ -102,10 +104,12 @@ private val CategoryPastelsDark = listOf(
     CategoryPastelStyle(Color(0xFF2B381B), Color(0xFFE3EFCF), Color(0xFF42572A), Color(0xFF9EC76B)),
     CategoryPastelStyle(Color(0xFF40221C), Color(0xFFF7DAD4), Color(0xFF61342C), Color(0xFFE08E7E)),
     CategoryPastelStyle(Color(0xFF421E26), Color(0xFFFAD5DC), Color(0xFF632E3A), Color(0xFFE38699)),
-    CategoryPastelStyle(Color(0xFF1E3824), Color(0xFFD4F0D9), Color(0xFF2E5738), Color(0xFF7CCB8C))
+    CategoryPastelStyle(Color(0xFF1E3824), Color(0xFFD4F0D9), Color(0xFF2E5738), Color(0xFF7CCB8C)),
+    // 17: Wiedza ogólna (Poza bazą 407)
+    CategoryPastelStyle(Color(0xFF2B2445), Color(0xFFEAE7F7), Color(0xFF463B6E), Color(0xFFA99AE8))
 )
 
 fun pastelForCategory(categoryId: Int, isDark: Boolean): CategoryPastelStyle {
-    val index = (categoryId - 1).coerceIn(0, 15)
+    val index = (categoryId - 1).coerceIn(0, 16)
     return if (isDark) CategoryPastelsDark[index] else CategoryPastelsLight[index]
 }

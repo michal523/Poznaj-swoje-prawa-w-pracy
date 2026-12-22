@@ -27,9 +27,10 @@ import org.json.JSONArray
         CustomQuizEntity::class,
         CustomQuizQuestionCrossRef::class,
         QuizSessionEntity::class,
-        AiProviderProfileEntity::class
+        AiProviderProfileEntity::class,
+        LessonProgressEntity::class
     ],
-    version = 2,
+    version = 3,
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -40,12 +41,13 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun customQuizDao(): CustomQuizDao
     abstract fun quizSessionDao(): QuizSessionDao
     abstract fun aiProviderDao(): AiProviderDao
+    abstract fun lessonProgressDao(): LessonProgressDao
 
     companion object {
         private const val TAG = "AppDatabase"
         private const val DB_NAME = "atlas_prawa.db"
 
-        private val MIGRATION_1_2 = object : Migration(1, 2) {
+        internal val MIGRATION_1_2 = object : Migration(1, 2) {
             override fun migrate(db: SupportSQLiteDatabase) {
                 db.execSQL(
                     """
@@ -57,6 +59,27 @@ abstract class AppDatabase : RoomDatabase() {
                         `baseUrl` TEXT NOT NULL,
                         `createdAt` INTEGER NOT NULL,
                         PRIMARY KEY(`id`)
+                    )
+                    """.trimIndent()
+                )
+            }
+        }
+
+        internal val MIGRATION_2_3 = object : Migration(2, 3) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE `questions` ADD COLUMN `lessonId` INTEGER NOT NULL DEFAULT 0")
+                db.execSQL("ALTER TABLE `questions` ADD COLUMN `tip` TEXT")
+                db.execSQL("ALTER TABLE `questions` ADD COLUMN `updateNote` TEXT")
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `lesson_progress` (
+                        `lessonId` INTEGER NOT NULL,
+                        `isRead` INTEGER NOT NULL,
+                        `bestCorrect` INTEGER NOT NULL,
+                        `bestTotal` INTEGER NOT NULL,
+                        `attempts` INTEGER NOT NULL,
+                        `completedAt` INTEGER NOT NULL,
+                        PRIMARY KEY(`lessonId`)
                     )
                     """.trimIndent()
                 )
@@ -76,7 +99,7 @@ abstract class AppDatabase : RoomDatabase() {
                     context.applicationContext,
                     AppDatabase::class.java,
                     DB_NAME
-                ).addMigrations(MIGRATION_1_2).build().also { INSTANCE = it }
+                ).addMigrations(MIGRATION_1_2, MIGRATION_2_3).build().also { INSTANCE = it }
             }
         }
 
@@ -114,19 +137,43 @@ abstract class AppDatabase : RoomDatabase() {
                         }
                         Log.i(TAG, "Database seeded with official questions and starter articles.")
                     }
+                    if (db.questionDao().countMissingEnrichment() > 0) {
+                        val enriched = loadSeedQuestions(context)
+                        db.withTransaction {
+                            enriched.forEach { q ->
+                                db.questionDao().enrichOfficialQuestion(
+                                    questionId = q.id,
+                                    lessonId = q.lessonId,
+                                    legalBasis = q.legalBasis,
+                                    explanation = q.explanation,
+                                    tip = q.tip,
+                                    updateNote = q.updateNote
+                                )
+                            }
+                        }
+                        Log.i(TAG, "Official questions enriched with offline explanations and lesson IDs.")
+                    }
                     _isSeeded.value = true
                 }
             }
             return db
         }
 
-        private fun loadSeedQuestions(context: Context): List<QuestionEntity> {
+        internal fun loadSeedQuestions(context: Context): List<QuestionEntity> {
             val jsonText = context.assets.open("questions_bank.json").bufferedReader().use { it.readText() }
             val arr = JSONArray(jsonText)
             val list = ArrayList<QuestionEntity>(arr.length())
             val now = 1700000000000L
             for (i in 0 until arr.length()) {
                 val obj = arr.getJSONObject(i)
+                val legalBasis = obj.optString("legalBasis", "").trim().ifEmpty { null }
+                val explanation = obj.optString("explanation", "").trim().ifEmpty { null }
+                val tip = obj.optString("tip", "").trim().ifEmpty { null }
+                val updateNote = if (obj.isNull("updateNote")) {
+                    null
+                } else {
+                    obj.optString("updateNote", "").trim().ifEmpty { null }
+                }
                 list.add(
                     QuestionEntity(
                         id = obj.getInt("id"),
@@ -137,6 +184,11 @@ abstract class AppDatabase : RoomDatabase() {
                         optionC = obj.getString("c"),
                         correctIndex = obj.getInt("ans"),
                         source = QuestionEntity.SOURCE_OFFICIAL,
+                        explanation = explanation,
+                        legalBasis = legalBasis,
+                        lessonId = obj.optInt("lessonId", 0),
+                        tip = tip,
+                        updateNote = updateNote,
                         createdAt = now
                     )
                 )

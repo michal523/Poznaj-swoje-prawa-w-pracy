@@ -70,6 +70,7 @@ fun iconForCategory(categoryId: Int): ImageVector = when (categoryId) {
     14 -> Icons.Outlined.Gavel
     15 -> Icons.Outlined.ReportProblem
     16 -> Icons.Outlined.HealthAndSafety
+    17 -> Icons.AutoMirrored.Outlined.MenuBook
     else -> Icons.Outlined.Balance
 }
 

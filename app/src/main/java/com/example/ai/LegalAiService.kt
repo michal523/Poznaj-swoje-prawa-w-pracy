@@ -201,28 +201,50 @@ class LegalAiService(
         return withTimeout(FALLBACK_TIMEOUT_MS) { block(fallback) }
     }
 
-    fun streamQuestionExplanation(
+    private fun buildQuestionContextBlock(
         question: QuestionEntity,
         selectedOptionIndex: Int?
-    ): Flow<String> = flow {
+    ): String {
         val selectedLabel = selectedOptionIndex?.let { idx ->
             val letter = listOf("A", "B", "C").getOrElse(idx) { "?" }
             "$letter) ${question.optionAt(idx)}"
         } ?: "brak odpowiedzi"
         val correctLetter = listOf("A", "B", "C").getOrElse(question.correctIndex) { "A" }
-        val prompt = """
-            Wyjaśnij poniższe pytanie z konkursu „Poznaj swoje prawa w pracy”.
-            Pytanie: ${question.questionText}
-            A) ${question.optionA}
-            B) ${question.optionB}
-            C) ${question.optionC}
-            Poprawna odpowiedź: $correctLetter) ${question.optionAt(question.correctIndex)}
-            Odpowiedź użytkownika: $selectedLabel
+        return buildString {
+            appendLine("Pytanie: ${question.questionText}")
+            appendLine("A) ${question.optionA}")
+            appendLine("B) ${question.optionB}")
+            appendLine("C) ${question.optionC}")
+            appendLine("Poprawna odpowiedź: $correctLetter) ${question.optionAt(question.correctIndex)}")
+            appendLine("Odpowiedź użytkownika: $selectedLabel")
+            if (!question.legalBasis.isNullOrBlank()) {
+                appendLine("Podstawa prawna (offline): ${question.legalBasis}")
+            }
+            if (!question.explanation.isNullOrBlank()) {
+                appendLine("Wyjaśnienie (offline): ${question.explanation}")
+            }
+            if (!question.updateNote.isNullOrBlank()) {
+                appendLine("Aktualizacja prawna: ${question.updateNote}")
+            }
+        }.trim()
+    }
 
-            Podaj zwięzłą odpowiedź w 3 krótkich częściach:
-            1. Podstawa prawna (konkretny artykuł i ustawa).
-            2. Dlaczego odpowiedź $correctLetter jest poprawna.
-            3. Wskazówka do zapamiętania na konkurs.
+    fun streamQuestionExplanation(
+        question: QuestionEntity,
+        selectedOptionIndex: Int?
+    ): Flow<String> = flow {
+        val correctLetter = listOf("A", "B", "C").getOrElse(question.correctIndex) { "A" }
+        val contextBlock = buildQuestionContextBlock(question, selectedOptionIndex)
+        val prompt = """
+            Pogłęb wyjaśnienie poniższego pytania z konkursu „Poznaj swoje prawa w pracy”
+            (użytkownik ma już krótkie wyjaśnienie offline — nie kopiuj go słowo w słowo, tylko doprecyzuj praktycznie).
+
+            $contextBlock
+
+            Podaj przejrzystą odpowiedź w 3 krótkich częściach:
+            1. Podstawa prawna i konkretna reguła (dlaczego $correctLetter jest poprawna, a pozostałe opcje błędne).
+            2. Prosty przykład z życia codziennego lub typowa pułapka konkursowa.
+            3. Jak najłatwiej to zapamiętać.
         """.trimIndent()
 
         val selection = aiConfigStore.resolveActiveSelection()
@@ -252,6 +274,31 @@ class LegalAiService(
                 userMessage = prompt
             ).collect { partial -> emit(partial) }
         }
+    }
+
+    fun streamQuestionFollowUp(
+        question: QuestionEntity,
+        selectedOptionIndex: Int?,
+        historyTurns: List<ChatTurn>,
+        userMessage: String
+    ): Flow<String> {
+        val contextBlock = buildQuestionContextBlock(question, selectedOptionIndex)
+        val seededTurns = buildList {
+            add(
+                ChatTurn(
+                    role = "user",
+                    text = "Kontekst pytania konkursowego, o które będę dopytywać:\n\n$contextBlock"
+                )
+            )
+            add(
+                ChatTurn(
+                    role = "model",
+                    text = "Jasne, mam pełny kontekst tego pytania, podstawy prawnej i wyjaśnienia. O co chcesz dopytać?"
+                )
+            )
+            addAll(historyTurns)
+        }
+        return streamChatReply(historyTurns = seededTurns, userMessage = userMessage)
     }
 
     fun streamChatReply(

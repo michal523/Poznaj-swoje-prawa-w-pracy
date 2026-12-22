@@ -13,7 +13,8 @@ const defaultData = () => ({
   bookmarks: [], // number[]
   customArticles: [], // Article[]
   customQuizzes: [], // { id, title, description, categoryId, source, createdAt, questions: Question[] }[]
-  recentSessions: [] // { id, mode, title, categoryId, totalQuestions, correctCount, durationSeconds, completedAt }[]
+  recentSessions: [], // { id, mode, title, categoryId, totalQuestions, correctCount, durationSeconds, completedAt }[]
+  lessonProgress: {} // { [lessonId]: { completed, bestScore, totalQuestions, attempts, lastAttemptAt } }
 });
 
 const defaultAiState = () => ({
@@ -45,6 +46,7 @@ export class AtlasStore {
   constructor() {
     this.seedQuestions = []; // Official 407 questions
     this.seedArticles = []; // Official 18 articles
+    this.seedLessons = []; // 38 comprehensive chapters (34 official + 4 extended)
     this.data = safeReadJson(STORAGE_KEY_DATA, defaultData);
     this.ai = safeReadJson(STORAGE_KEY_AI, defaultAiState);
     this.theme = localStorage.getItem(STORAGE_KEY_THEME) || 'system';
@@ -70,7 +72,7 @@ export class AtlasStore {
     this.notify();
   }
 
-  setSeedData(questions, articles) {
+  setSeedData(questions, articles, lessons = []) {
     this.seedQuestions = questions.map((q) => ({
       id: Number(q.id),
       categoryId: Number(q.cat),
@@ -79,6 +81,12 @@ export class AtlasStore {
       optionB: String(q.b),
       optionC: String(q.c),
       correctIndex: Number(q.ans),
+      lessonId: Number(q.lessonId || 0),
+      legalBasis: String(q.legalBasis || ''),
+      explanation: String(q.explanation || ''),
+      tip: String(q.tip || ''),
+      updateNote: q.updateNote ? String(q.updateNote) : '',
+      isExtended: false,
       source: 'OFFICIAL'
     }));
 
@@ -94,6 +102,33 @@ export class AtlasStore {
       relatedQuestionIds: Array.isArray(a.relatedQuestionIds) ? a.relatedQuestionIds.map(Number) : [],
       source: 'BUILTIN',
       createdAt: 1700000000000 + Number(a.id)
+    }));
+
+    this.seedLessons = (Array.isArray(lessons) ? lessons : []).map((l) => ({
+      ...l,
+      id: Number(l.id),
+      categoryId: Number(l.categoryId),
+      order: Number(l.order || l.id),
+      isExtended: Boolean(l.isExtended),
+      questionIds: Array.isArray(l.questionIds) ? l.questionIds.map(Number) : [],
+      extraQuestions: Array.isArray(l.extraQuestions)
+        ? l.extraQuestions.map((eq) => ({
+            id: Number(eq.id),
+            categoryId: Number(eq.cat || 17),
+            questionText: String(eq.q),
+            optionA: String(eq.a),
+            optionB: String(eq.b),
+            optionC: String(eq.c),
+            correctIndex: Number(eq.ans),
+            lessonId: Number(l.id),
+            legalBasis: String(eq.legalBasis || ''),
+            explanation: String(eq.explanation || ''),
+            tip: String(eq.tip || ''),
+            updateNote: eq.updateNote ? String(eq.updateNote) : '',
+            isExtended: true,
+            source: 'EXTENDED'
+          }))
+        : []
     }));
 
     this.notify();
@@ -143,7 +178,10 @@ export class AtlasStore {
 
   getStats() {
     const totalOfficial = this.seedQuestions.length;
-    const entries = Object.values(this.data.progress);
+    const officialIds = new Set(this.seedQuestions.map((q) => String(q.id)));
+    const entries = Object.entries(this.data.progress)
+      .filter(([id]) => officialIds.has(String(id)))
+      .map(([, p]) => p);
     const answered = entries.filter((p) => (p.timesAnswered || 0) > 0).length;
     const mastered = entries.filter((p) => (p.timesCorrect || 0) > 0 && !p.needsReview).length;
     const review = entries.filter((p) => Boolean(p.needsReview)).length;
@@ -151,7 +189,84 @@ export class AtlasStore {
     return { totalOfficial, answered, mastered, review, flashMastered };
   }
 
-  recordAnswer(questionId, isCorrect) {
+  getLessons() {
+    return this.seedLessons;
+  }
+
+  getLessonById(id) {
+    return this.seedLessons.find((l) => l.id === Number(id)) || null;
+  }
+
+  getLessonQuestions(lesson) {
+    if (!lesson) return [];
+    if (lesson.isExtended) return lesson.extraQuestions || [];
+    const byId = new Map(this.seedQuestions.map((q) => [q.id, q]));
+    return lesson.questionIds.map((qid) => byId.get(qid)).filter(Boolean);
+  }
+
+  getLessonProgress(lessonId) {
+    return this.data.lessonProgress?.[String(lessonId)] || null;
+  }
+
+  recordLessonAttempt(lessonId, correctCount, totalQuestions) {
+    const key = String(lessonId);
+    if (!this.data.lessonProgress) this.data.lessonProgress = {};
+    const existing = this.data.lessonProgress[key] || {
+      completed: false,
+      bestScore: 0,
+      totalQuestions,
+      attempts: 0,
+      lastAttemptAt: 0
+    };
+    const nextBest = Math.max(existing.bestScore || 0, correctCount);
+    const pct = totalQuestions > 0 ? Math.round((nextBest / totalQuestions) * 100) : 0;
+    this.data.lessonProgress[key] = {
+      completed: existing.completed || pct >= 70 || (totalQuestions > 0 && existing.attempts + 1 >= 1 && correctCount === totalQuestions),
+      bestScore: nextBest,
+      totalQuestions,
+      attempts: (existing.attempts || 0) + 1,
+      lastAttemptAt: Date.now()
+    };
+    this.saveData();
+  }
+
+  markLessonRead(lessonId, totalQuestions = 0) {
+    const key = String(lessonId);
+    if (!this.data.lessonProgress) this.data.lessonProgress = {};
+    const existing = this.data.lessonProgress[key] || {
+      completed: false,
+      bestScore: 0,
+      totalQuestions,
+      attempts: 0,
+      lastAttemptAt: 0
+    };
+    this.data.lessonProgress[key] = {
+      ...existing,
+      completed: true,
+      lastAttemptAt: Date.now()
+    };
+    this.saveData();
+  }
+
+  getCourseStats() {
+    const officialLessons = this.seedLessons.filter((l) => !l.isExtended);
+    const extendedLessons = this.seedLessons.filter((l) => l.isExtended);
+    const lp = this.data.lessonProgress || {};
+    const completedAll = this.seedLessons.filter((l) => lp[String(l.id)]?.completed).length;
+    const completedOfficial = officialLessons.filter((l) => lp[String(l.id)]?.completed).length;
+    const completedExtended = extendedLessons.filter((l) => lp[String(l.id)]?.completed).length;
+    return {
+      totalLessons: this.seedLessons.length,
+      totalOfficialLessons: officialLessons.length,
+      totalExtendedLessons: extendedLessons.length,
+      completedAll,
+      completedOfficial,
+      completedExtended
+    };
+  }
+
+  recordAnswer(questionId, isCorrect, isExtended = false) {
+    if (isExtended || Number(questionId) >= 9000) return;
     const key = String(questionId);
     const existing = this.data.progress[key] || {
       timesAnswered: 0,
@@ -429,7 +544,8 @@ export class AtlasStore {
       bookmarks: Array.isArray(payload.bookmarks) ? payload.bookmarks : [],
       customArticles: Array.isArray(payload.customArticles) ? payload.customArticles : [],
       customQuizzes: Array.isArray(payload.customQuizzes) ? payload.customQuizzes : [],
-      recentSessions: Array.isArray(payload.recentSessions) ? payload.recentSessions.slice(0, 20) : []
+      recentSessions: Array.isArray(payload.recentSessions) ? payload.recentSessions.slice(0, 20) : [],
+      lessonProgress: payload.lessonProgress && typeof payload.lessonProgress === 'object' ? payload.lessonProgress : {}
     };
     this.saveData();
   }

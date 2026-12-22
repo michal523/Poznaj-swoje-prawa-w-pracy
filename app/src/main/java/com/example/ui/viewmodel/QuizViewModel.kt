@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.example.AtlasAppContainer
+import com.example.ai.ChatTurn
 import com.example.ai.LegalAiService
 import com.example.ai.formatAiErrorMessage
 import com.example.data.local.CategoryEntity
@@ -13,6 +14,7 @@ import com.example.data.local.CustomQuizWithCount
 import com.example.data.local.QuestionEntity
 import com.example.data.local.QuizSessionEntity
 import com.example.data.model.ContestCatalog
+import com.example.data.model.LessonModel
 import com.example.data.repository.AtlasRepository
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
@@ -31,7 +33,8 @@ enum class QuizMode {
     CATEGORY,
     MISTAKES,
     CUSTOM,
-    ARTICLE_MINI
+    ARTICLE_MINI,
+    LESSON
 }
 
 sealed interface AiExplanationUiState {
@@ -59,6 +62,8 @@ data class QuizSessionUiState(
     val mode: QuizMode = QuizMode.CATEGORY,
     val title: String = "",
     val categoryId: Int? = null,
+    val lessonId: Int? = null,
+    val isExtendedLesson: Boolean = false,
     val questions: List<QuestionEntity> = emptyList(),
     val currentIndex: Int = 0,
     val selectedAnswers: Map<Int, Int> = emptyMap(),
@@ -66,6 +71,12 @@ data class QuizSessionUiState(
     val remainingSeconds: Int = 0,
     val elapsedSeconds: Int = 0,
     val aiExplanationState: AiExplanationUiState = AiExplanationUiState.Idle,
+    val isAiDrawerOpen: Boolean = false,
+    val aiFollowUpTurns: List<ChatTurn> = emptyList(),
+    val aiFollowUpInput: String = "",
+    val aiFollowUpSending: Boolean = false,
+    val aiFollowUpStreaming: String = "",
+    val aiFollowUpError: String? = null,
     val emptyMessage: String? = null
 ) {
     val currentQuestion: QuestionEntity?
@@ -111,6 +122,7 @@ class QuizViewModel(
 
     private var timerJob: Job? = null
     private var aiJob: Job? = null
+    private var followUpJob: Job? = null
 
     init {
         viewModelScope.launch {
@@ -253,6 +265,23 @@ class QuizViewModel(
         }
     }
 
+    fun startLessonQuiz(lesson: LessonModel) {
+        viewModelScope.launch {
+            container.ensureDatabaseReady()
+            val questions = repository.getQuestionsForLesson(lesson)
+            beginSession(
+                mode = QuizMode.LESSON,
+                title = "Sprawdzian: Lekcja ${lesson.order}",
+                categoryId = lesson.categoryId,
+                questions = questions,
+                isTimed = false,
+                initialSeconds = 0,
+                lessonId = lesson.id,
+                isExtendedLesson = lesson.isExtended
+            )
+        }
+    }
+
     fun clearEmptyMessage() {
         _sessionState.update { it.copy(emptyMessage = null) }
     }
@@ -263,16 +292,21 @@ class QuizViewModel(
         categoryId: Int?,
         questions: List<QuestionEntity>,
         isTimed: Boolean,
-        initialSeconds: Int
+        initialSeconds: Int,
+        lessonId: Int? = null,
+        isExtendedLesson: Boolean = false
     ) {
         timerJob?.cancel()
         aiJob?.cancel()
+        followUpJob?.cancel()
         _sessionState.value = QuizSessionUiState(
             isActive = questions.isNotEmpty(),
             isFinished = false,
             mode = mode,
             title = title,
             categoryId = categoryId,
+            lessonId = lessonId,
+            isExtendedLesson = isExtendedLesson,
             questions = questions,
             currentIndex = 0,
             selectedAnswers = emptyMap(),
@@ -280,6 +314,12 @@ class QuizViewModel(
             remainingSeconds = initialSeconds,
             elapsedSeconds = 0,
             aiExplanationState = AiExplanationUiState.Idle,
+            isAiDrawerOpen = false,
+            aiFollowUpTurns = emptyList(),
+            aiFollowUpInput = "",
+            aiFollowUpSending = false,
+            aiFollowUpStreaming = "",
+            aiFollowUpError = null,
             emptyMessage = if (questions.isEmpty()) "Brak pytań w wybranym dziale." else null
         )
         if (questions.isNotEmpty()) {
@@ -323,18 +363,33 @@ class QuizViewModel(
             it.copy(selectedAnswers = it.selectedAnswers + (question.id to optionIndex))
         }
         viewModelScope.launch {
-            repository.recordAnswer(question.id, isCorrect)
+            repository.recordAnswer(
+                questionId = question.id,
+                isCorrect = isCorrect,
+                isExtended = question.isExtended || cur.isExtendedLesson
+            )
         }
+    }
+
+    private fun resetAiForQuestionChange() {
+        aiJob?.cancel()
+        followUpJob?.cancel()
     }
 
     fun nextQuestion() {
         val cur = _sessionState.value
-        aiJob?.cancel()
+        resetAiForQuestionChange()
         if (cur.currentIndex + 1 < cur.questions.size) {
             _sessionState.update {
                 it.copy(
                     currentIndex = it.currentIndex + 1,
-                    aiExplanationState = AiExplanationUiState.Idle
+                    aiExplanationState = AiExplanationUiState.Idle,
+                    isAiDrawerOpen = false,
+                    aiFollowUpTurns = emptyList(),
+                    aiFollowUpInput = "",
+                    aiFollowUpSending = false,
+                    aiFollowUpStreaming = "",
+                    aiFollowUpError = null
                 )
             }
         } else {
@@ -344,12 +399,18 @@ class QuizViewModel(
 
     fun previousQuestion() {
         val cur = _sessionState.value
-        aiJob?.cancel()
+        resetAiForQuestionChange()
         if (cur.currentIndex > 0) {
             _sessionState.update {
                 it.copy(
                     currentIndex = it.currentIndex - 1,
-                    aiExplanationState = AiExplanationUiState.Idle
+                    aiExplanationState = AiExplanationUiState.Idle,
+                    isAiDrawerOpen = false,
+                    aiFollowUpTurns = emptyList(),
+                    aiFollowUpInput = "",
+                    aiFollowUpSending = false,
+                    aiFollowUpStreaming = "",
+                    aiFollowUpError = null
                 )
             }
         }
@@ -358,11 +419,17 @@ class QuizViewModel(
     fun jumpToQuestion(index: Int) {
         val cur = _sessionState.value
         if (index in cur.questions.indices) {
-            aiJob?.cancel()
+            resetAiForQuestionChange()
             _sessionState.update {
                 it.copy(
                     currentIndex = index,
-                    aiExplanationState = AiExplanationUiState.Idle
+                    aiExplanationState = AiExplanationUiState.Idle,
+                    isAiDrawerOpen = false,
+                    aiFollowUpTurns = emptyList(),
+                    aiFollowUpInput = "",
+                    aiFollowUpSending = false,
+                    aiFollowUpStreaming = "",
+                    aiFollowUpError = null
                 )
             }
         }
@@ -372,49 +439,48 @@ class QuizViewModel(
         val cur = _sessionState.value
         if (!cur.isActive || cur.isFinished) return
         timerJob?.cancel()
-        aiJob?.cancel()
+        resetAiForQuestionChange()
         val correct = cur.correctCount
         val total = cur.questions.size
         _sessionState.update { it.copy(isFinished = true) }
         viewModelScope.launch {
-            repository.saveQuizSession(
-                QuizSessionEntity(
-                    mode = cur.mode.name,
-                    title = cur.title,
-                    categoryId = cur.categoryId,
-                    totalQuestions = total,
-                    correctCount = correct,
-                    durationSeconds = cur.elapsedSeconds
+            if (cur.mode == QuizMode.LESSON && cur.lessonId != null) {
+                repository.recordLessonAttempt(cur.lessonId, correct, total)
+            }
+            if (!cur.isExtendedLesson) {
+                repository.saveQuizSession(
+                    QuizSessionEntity(
+                        mode = cur.mode.name,
+                        title = cur.title,
+                        categoryId = cur.categoryId,
+                        totalQuestions = total,
+                        correctCount = correct,
+                        durationSeconds = cur.elapsedSeconds
+                    )
                 )
-            )
+            }
         }
     }
 
     fun exitQuiz() {
         timerJob?.cancel()
-        aiJob?.cancel()
+        resetAiForQuestionChange()
         _sessionState.value = QuizSessionUiState()
     }
 
-    fun explainCurrentQuestionWithAi(forceRefresh: Boolean = false) {
+    fun explainCurrentQuestionWithAi() {
         val cur = _sessionState.value
         val question = cur.currentQuestion ?: return
         val selected = cur.selectedAnswers[question.id]
 
-        if (!forceRefresh && !question.explanation.isNullOrBlank()) {
-            val cached = buildString {
-                if (!question.legalBasis.isNullOrBlank()) {
-                    append("Podstawa prawna: ${question.legalBasis}\n\n")
-                }
-                append(question.explanation)
-            }
-            _sessionState.update { it.copy(aiExplanationState = AiExplanationUiState.Success(cached)) }
-            return
-        }
-
         aiJob?.cancel()
         aiJob = viewModelScope.launch {
-            _sessionState.update { it.copy(aiExplanationState = AiExplanationUiState.Loading) }
+            _sessionState.update {
+                it.copy(
+                    isAiDrawerOpen = true,
+                    aiExplanationState = AiExplanationUiState.Loading
+                )
+            }
             try {
                 var finalText = ""
                 aiService.streamQuestionExplanation(question, selected).collect { partial ->
@@ -427,7 +493,6 @@ class QuizViewModel(
                     _sessionState.update {
                         it.copy(aiExplanationState = AiExplanationUiState.Success(finalText))
                     }
-                    repository.saveAiExplanation(question.id, finalText, question.legalBasis)
                 } else {
                     _sessionState.update {
                         it.copy(aiExplanationState = AiExplanationUiState.Error("Model AI zwrócił pustą odpowiedź."))
@@ -439,6 +504,91 @@ class QuizViewModel(
                 Log.e("QuizViewModel", "AI explanation failed", e)
                 _sessionState.update {
                     it.copy(aiExplanationState = AiExplanationUiState.Error(formatAiErrorMessage(e)))
+                }
+            }
+        }
+    }
+
+    fun updateFollowUpInput(text: String) {
+        _sessionState.update { it.copy(aiFollowUpInput = text, aiFollowUpError = null) }
+    }
+
+    fun clearFollowUpThread() {
+        followUpJob?.cancel()
+        _sessionState.update {
+            it.copy(
+                aiFollowUpTurns = emptyList(),
+                aiFollowUpStreaming = "",
+                aiFollowUpSending = false,
+                aiFollowUpError = null
+            )
+        }
+    }
+
+    fun sendFollowUpQuestion(preset: String? = null) {
+        val cur = _sessionState.value
+        val question = cur.currentQuestion ?: return
+        val text = (preset ?: cur.aiFollowUpInput).trim()
+        if (text.isEmpty() || cur.aiFollowUpSending) return
+        val selected = cur.selectedAnswers[question.id]
+        val priorHistory = buildList {
+            val exp = cur.aiExplanationState
+            if (exp is AiExplanationUiState.Success && cur.aiFollowUpTurns.isEmpty()) {
+                add(ChatTurn(role = "model", text = exp.text))
+            }
+            addAll(cur.aiFollowUpTurns)
+        }
+
+        followUpJob?.cancel()
+        followUpJob = viewModelScope.launch {
+            _sessionState.update {
+                it.copy(
+                    isAiDrawerOpen = true,
+                    aiFollowUpInput = if (preset == null) "" else it.aiFollowUpInput,
+                    aiFollowUpTurns = it.aiFollowUpTurns + ChatTurn(role = "user", text = text),
+                    aiFollowUpSending = true,
+                    aiFollowUpStreaming = "",
+                    aiFollowUpError = null
+                )
+            }
+            try {
+                var full = ""
+                aiService.streamQuestionFollowUp(
+                    question = question,
+                    selectedOptionIndex = selected,
+                    historyTurns = priorHistory,
+                    userMessage = text
+                ).collect { partial ->
+                    full = partial
+                    _sessionState.update { it.copy(aiFollowUpStreaming = partial) }
+                }
+                if (full.isNotBlank()) {
+                    _sessionState.update {
+                        it.copy(
+                            aiFollowUpTurns = it.aiFollowUpTurns + ChatTurn(role = "model", text = full),
+                            aiFollowUpSending = false,
+                            aiFollowUpStreaming = ""
+                        )
+                    }
+                } else {
+                    _sessionState.update {
+                        it.copy(
+                            aiFollowUpSending = false,
+                            aiFollowUpStreaming = "",
+                            aiFollowUpError = "Model AI zwrócił pustą odpowiedź."
+                        )
+                    }
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.e("QuizViewModel", "AI follow-up failed", e)
+                _sessionState.update {
+                    it.copy(
+                        aiFollowUpSending = false,
+                        aiFollowUpStreaming = "",
+                        aiFollowUpError = formatAiErrorMessage(e)
+                    )
                 }
             }
         }

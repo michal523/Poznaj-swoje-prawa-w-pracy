@@ -51,7 +51,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.example.data.model.ContestCatalog
 import com.example.ui.components.AiExplanationPanel
+import com.example.ui.components.AiFollowUpDrawer
 import com.example.ui.components.CategoryBadge
+import com.example.ui.components.OfflineExplanationCard
 import com.example.ui.theme.LocalIsDarkTheme
 import com.example.ui.theme.pastelForCategory
 import com.example.ui.viewmodel.FlashcardUiState
@@ -67,6 +69,9 @@ fun FlashcardScreen(
     onShuffleDeck: () -> Unit,
     onMarkMastered: (Boolean) -> Unit,
     onExplainWithAi: () -> Unit,
+    onFollowUpInputChange: (String) -> Unit,
+    onSendFollowUp: (String?) -> Unit,
+    onClearFollowUp: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val rotation by animateFloatAsState(
@@ -303,12 +308,21 @@ fun FlashcardScreen(
                                 style = MaterialTheme.typography.labelMedium,
                                 color = pastel.onContainer.copy(alpha = 0.85f)
                             )
-                            Text(
-                                text = card.optionAt(card.correctIndex),
-                                style = MaterialTheme.typography.titleLarge,
-                                fontWeight = FontWeight.SemiBold,
-                                color = pastel.onContainer
-                            )
+                            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Text(
+                                    text = card.optionAt(card.correctIndex),
+                                    style = MaterialTheme.typography.titleLarge,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = pastel.onContainer
+                                )
+                                if (!card.legalBasis.isNullOrBlank()) {
+                                    Text(
+                                        text = card.legalBasis,
+                                        style = MaterialTheme.typography.labelMedium,
+                                        color = pastel.onContainer.copy(alpha = 0.85f)
+                                    )
+                                }
+                            }
                             Text(
                                 text = "Dotknij ponownie, aby wrócić do pytania",
                                 style = MaterialTheme.typography.bodySmall,
@@ -380,6 +394,15 @@ fun FlashcardScreen(
                     }
                 }
 
+                if (uiState.isFlipped) {
+                    Box(modifier = Modifier.padding(horizontal = 20.dp)) {
+                        OfflineExplanationCard(
+                            question = card,
+                            isCorrect = null
+                        )
+                    }
+                }
+
                 OutlinedButton(
                     onClick = onExplainWithAi,
                     modifier = Modifier
@@ -394,7 +417,7 @@ fun FlashcardScreen(
                         modifier = Modifier.size(18.dp)
                     )
                     Spacer(modifier = Modifier.width(8.dp))
-                    Text("Wyjaśnij podstawę prawną z AI")
+                    Text("Pogłęb i dopytaj AI")
                 }
 
                 Box(modifier = Modifier.padding(horizontal = 20.dp)) {
@@ -402,6 +425,21 @@ fun FlashcardScreen(
                         state = uiState.aiExplanationState,
                         onRetry = onExplainWithAi
                     )
+                }
+
+                if (uiState.isAiDrawerOpen) {
+                    Box(modifier = Modifier.padding(horizontal = 20.dp)) {
+                        AiFollowUpDrawer(
+                            turns = uiState.aiFollowUpTurns,
+                            input = uiState.aiFollowUpInput,
+                            isSending = uiState.aiFollowUpSending,
+                            streamingText = uiState.aiFollowUpStreaming,
+                            errorMessage = uiState.aiFollowUpError,
+                            onInputChange = onFollowUpInputChange,
+                            onSend = onSendFollowUp,
+                            onClear = onClearFollowUp
+                        )
+                    }
                 }
 
                 Spacer(modifier = Modifier.height(24.dp))

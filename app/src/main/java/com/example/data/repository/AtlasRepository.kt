@@ -8,9 +8,11 @@ import com.example.data.local.CategoryQuestionCount
 import com.example.data.local.CustomQuizEntity
 import com.example.data.local.CustomQuizQuestionCrossRef
 import com.example.data.local.CustomQuizWithCount
+import com.example.data.local.LessonProgressEntity
 import com.example.data.local.QuestionEntity
 import com.example.data.local.QuestionProgressEntity
 import com.example.data.local.QuizSessionEntity
+import com.example.data.model.LessonModel
 import kotlinx.coroutines.flow.Flow
 
 class AtlasRepository(private val db: AppDatabase) {
@@ -20,10 +22,12 @@ class AtlasRepository(private val db: AppDatabase) {
     private val articleDao = db.articleDao()
     private val customQuizDao = db.customQuizDao()
     private val quizSessionDao = db.quizSessionDao()
+    private val lessonProgressDao = db.lessonProgressDao()
 
     val categories: Flow<List<CategoryEntity>> = categoryDao.observeAll()
     val allQuestions: Flow<List<QuestionEntity>> = questionDao.observeAll()
     val allProgress: Flow<List<QuestionProgressEntity>> = progressDao.observeAll()
+    val lessonProgress: Flow<List<LessonProgressEntity>> = lessonProgressDao.observeAll()
     val categoryQuestionCounts: Flow<List<CategoryQuestionCount>> = questionDao.observeCategoryCounts()
     val totalQuestionCount: Flow<Int> = questionDao.observeTotalCount()
     val answeredCount: Flow<Int> = progressDao.observeAnsweredCount()
@@ -77,7 +81,51 @@ class AtlasRepository(private val db: AppDatabase) {
     suspend fun getCustomQuiz(quizId: Int): CustomQuizEntity? =
         customQuizDao.getQuizById(quizId)
 
-    suspend fun recordAnswer(questionId: Int, isCorrect: Boolean) {
+    suspend fun getQuestionsForLesson(lesson: LessonModel): List<QuestionEntity> {
+        val official = if (lesson.questionIds.isNotEmpty()) {
+            val loaded = questionDao.getByIds(lesson.questionIds).associateBy { it.id }
+            lesson.questionIds.mapNotNull { loaded[it] }
+        } else {
+            emptyList()
+        }
+        return official + lesson.extraQuestionEntities()
+    }
+
+    suspend fun markLessonRead(lessonId: Int, read: Boolean = true) {
+        val now = System.currentTimeMillis()
+        val existing = lessonProgressDao.getByLessonId(lessonId)
+        val updated = existing?.copy(
+            isRead = read,
+            completedAt = if (read) now else existing.completedAt
+        ) ?: LessonProgressEntity(
+            lessonId = lessonId,
+            isRead = read,
+            completedAt = if (read) now else 0L
+        )
+        lessonProgressDao.upsert(updated)
+    }
+
+    suspend fun recordLessonAttempt(lessonId: Int, correct: Int, total: Int) {
+        val now = System.currentTimeMillis()
+        val existing = lessonProgressDao.getByLessonId(lessonId)
+        val prevPct = if (existing != null && existing.bestTotal > 0) {
+            existing.bestCorrect.toFloat() / existing.bestTotal.toFloat()
+        } else -1f
+        val newPct = if (total > 0) correct.toFloat() / total.toFloat() else 0f
+        val keepNewBest = newPct >= prevPct
+        val updated = LessonProgressEntity(
+            lessonId = lessonId,
+            isRead = existing?.isRead ?: true,
+            bestCorrect = if (keepNewBest) correct else existing!!.bestCorrect,
+            bestTotal = if (keepNewBest) total else existing!!.bestTotal,
+            attempts = (existing?.attempts ?: 0) + 1,
+            completedAt = now
+        )
+        lessonProgressDao.upsert(updated)
+    }
+
+    suspend fun recordAnswer(questionId: Int, isCorrect: Boolean, isExtended: Boolean = false) {
+        if (isExtended || questionId >= 9000) return
         val now = System.currentTimeMillis()
         val existing = progressDao.getByQuestionId(questionId)
         val updated = if (existing == null) {
@@ -101,7 +149,8 @@ class AtlasRepository(private val db: AppDatabase) {
         progressDao.upsert(updated)
     }
 
-    suspend fun setFlashcardStatus(questionId: Int, mastered: Boolean) {
+    suspend fun setFlashcardStatus(questionId: Int, mastered: Boolean, isExtended: Boolean = false) {
+        if (isExtended || questionId >= 9000) return
         val now = System.currentTimeMillis()
         val existing = progressDao.getByQuestionId(questionId)
         val updated = if (existing == null) {
@@ -124,6 +173,7 @@ class AtlasRepository(private val db: AppDatabase) {
     }
 
     suspend fun saveAiExplanation(questionId: Int, explanation: String, legalBasis: String?) {
+        if (questionId >= 9000) return
         questionDao.updateAiExplanation(questionId, explanation, legalBasis)
     }
 

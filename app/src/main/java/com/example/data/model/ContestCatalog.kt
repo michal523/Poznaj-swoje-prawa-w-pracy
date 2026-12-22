@@ -124,6 +124,16 @@ object ContestCatalog {
         )
     )
 
+    val extendedCategory = ContestCategoryInfo(
+        id = 17,
+        name = "Wiedza ogólna",
+        shortName = "Poza bazą 407",
+        description = "Zagadnienia spoza zestawu 407 pytań — przydatne na etap okręgowy i centralny.",
+        legalScope = "Etap okręgowy i centralny"
+    )
+
+    val allCategories: List<ContestCategoryInfo> = categories + extendedCategory
+
     fun byId(categoryId: Int): ContestCategoryInfo =
-        categories.firstOrNull { it.id == categoryId } ?: categories.first()
+        allCategories.firstOrNull { it.id == categoryId } ?: categories.first()
 }

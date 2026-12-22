@@ -94,6 +94,34 @@ interface QuestionDao {
 
     @Query("UPDATE questions SET explanation = :explanation, legalBasis = :legalBasis WHERE id = :questionId")
     suspend fun updateAiExplanation(questionId: Int, explanation: String, legalBasis: String?)
+
+    @Query(
+        """
+        UPDATE questions
+        SET lessonId = :lessonId,
+            legalBasis = :legalBasis,
+            explanation = :explanation,
+            tip = :tip,
+            updateNote = :updateNote
+        WHERE id = :questionId AND source = 'OFFICIAL'
+        """
+    )
+    suspend fun enrichOfficialQuestion(
+        questionId: Int,
+        lessonId: Int,
+        legalBasis: String?,
+        explanation: String?,
+        tip: String?,
+        updateNote: String?
+    )
+
+    @Query(
+        """
+        SELECT COUNT(*) FROM questions
+        WHERE source = 'OFFICIAL' AND (lessonId = 0 OR explanation IS NULL OR explanation = '')
+        """
+    )
+    suspend fun countMissingEnrichment(): Int
 }
 
 @Dao
@@ -104,16 +132,16 @@ interface ProgressDao {
     @Query("SELECT * FROM question_progress WHERE questionId = :questionId LIMIT 1")
     suspend fun getByQuestionId(questionId: Int): QuestionProgressEntity?
 
-    @Query("SELECT COUNT(*) FROM question_progress WHERE timesAnswered > 0")
+    @Query("SELECT COUNT(*) FROM question_progress WHERE questionId < 9000 AND timesAnswered > 0")
     fun observeAnsweredCount(): Flow<Int>
 
-    @Query("SELECT COUNT(*) FROM question_progress WHERE timesCorrect > 0 AND needsReview = 0")
+    @Query("SELECT COUNT(*) FROM question_progress WHERE questionId < 9000 AND timesCorrect > 0 AND needsReview = 0")
     fun observeMasteredCount(): Flow<Int>
 
-    @Query("SELECT COUNT(*) FROM question_progress WHERE needsReview = 1")
+    @Query("SELECT COUNT(*) FROM question_progress WHERE questionId < 9000 AND needsReview = 1")
     fun observeReviewCount(): Flow<Int>
 
-    @Query("SELECT COUNT(*) FROM question_progress WHERE flashcardMastered = 1")
+    @Query("SELECT COUNT(*) FROM question_progress WHERE questionId < 9000 AND flashcardMastered = 1")
     fun observeFlashcardMasteredCount(): Flow<Int>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
@@ -212,4 +240,16 @@ interface AiProviderDao {
 
     @Query("DELETE FROM ai_profiles WHERE id = :id")
     suspend fun deleteById(id: String)
+}
+
+@Dao
+interface LessonProgressDao {
+    @Query("SELECT * FROM lesson_progress ORDER BY lessonId ASC")
+    fun observeAll(): Flow<List<LessonProgressEntity>>
+
+    @Query("SELECT * FROM lesson_progress WHERE lessonId = :lessonId LIMIT 1")
+    suspend fun getByLessonId(lessonId: Int): LessonProgressEntity?
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsert(progress: LessonProgressEntity)
 }

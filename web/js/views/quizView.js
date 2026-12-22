@@ -1,5 +1,6 @@
 import { CATEGORIES, categoryById, pastelForCategory } from '../catalog.js';
-import { generateQuizDraft, streamQuestionExplanation, formatAiError } from '../aiClient.js';
+import { generateQuizDraft, formatAiError } from '../aiClient.js';
+import { renderOfflineExplanationCard, createAiFollowUpController } from './aiFollowUpPanel.js';
 import { clear, h, svgIcon, ICONS, showToast, formatDuration, formatDate } from '../dom.js';
 
 export function createQuizView({ store, onOpenSettings }) {
@@ -11,7 +12,7 @@ export function createQuizView({ store, onOpenSettings }) {
     aiError: ''
   };
   let timerId = null;
-  let explainAbort = null;
+  const followUp = createAiFollowUpController({ store, onOpenSettings });
   const container = h('div');
 
   function stopTimer() {
@@ -22,13 +23,10 @@ export function createQuizView({ store, onOpenSettings }) {
   }
 
   function stopExplain() {
-    if (explainAbort) {
-      explainAbort.abort();
-      explainAbort = null;
-    }
+    followUp.cancel();
   }
 
-  function startSession({ mode, title, categoryId = null, questions, isTimed = false }) {
+  function startSession({ mode, title, categoryId = null, lessonId = null, isExtended = false, questions, isTimed = false }) {
     stopTimer();
     stopExplain();
     if (!questions.length) {
@@ -40,15 +38,14 @@ export function createQuizView({ store, onOpenSettings }) {
       mode,
       title,
       categoryId,
+      lessonId,
+      isExtended: Boolean(isExtended),
       questions,
       index: 0,
       answers: {}, // { [questionId]: selectedOptionIndex }
       isTimed,
       remainingSeconds: isTimed ? questions.length * 60 : 0,
-      elapsedSeconds: 0,
-      aiText: '',
-      aiLoading: false,
-      aiError: ''
+      elapsedSeconds: 0
     };
     timerId = setInterval(() => {
       if (!state.session || state.mode !== 'session') {
@@ -80,6 +77,9 @@ export function createQuizView({ store, onOpenSettings }) {
     const sess = state.session;
     if (!sess) return;
     const correctCount = sess.questions.filter((q) => sess.answers[String(q.id)] === q.correctIndex).length;
+    if (sess.lessonId) {
+      store.recordLessonAttempt(sess.lessonId, correctCount, sess.questions.length);
+    }
     store.recordQuizSession({
       mode: sess.mode,
       title: sess.title,
@@ -328,48 +328,23 @@ export function createQuizView({ store, onOpenSettings }) {
     const letters = ['A', 'B', 'C'];
     const options = [q.optionA, q.optionB, q.optionC];
     const pct = Math.round(((sess.index + 1) / sess.questions.length) * 100);
+    const isCorrect = hasAnswered ? selected === q.correctIndex : null;
+    const isExtendedQ = Boolean(sess.isExtended || q.isExtended || Number(q.id) >= 9000);
 
-    const runExplain = async () => {
-      const cached = q.explanation || store.getProgress(q.id)?.explanation;
-      if (cached) {
-        sess.aiText = q.legalBasis ? `Podstawa prawna: ${q.legalBasis}\n\n${cached}` : cached;
-        sess.aiError = '';
-        render();
-        return;
-      }
-      const profile = store.getActiveAiProfile();
-      if (!profile) {
-        onOpenSettings();
-        return;
-      }
-      stopExplain();
-      explainAbort = new AbortController();
-      sess.aiLoading = true;
-      sess.aiText = '';
-      sess.aiError = '';
-      render();
-      try {
-        const final = await streamQuestionExplanation({
-          profile,
-          question: q,
-          selectedOptionIndex: hasAnswered ? selected : null,
-          signal: explainAbort.signal,
-          onChunk: (partial) => {
-            sess.aiText = partial;
-            const box = container.querySelector('.ai-explain-box');
-            if (box) box.textContent = partial;
+    const followUpNode = followUp.renderPanel({
+      question: q,
+      selectedIndex: hasAnswered ? selected : null,
+      onUpdate: (streamOnly) => {
+        if (streamOnly) {
+          const drawer = container.querySelector('.followup-drawer');
+          if (drawer && typeof drawer.__patchStream === 'function') {
+            drawer.__patchStream();
+            return;
           }
-        });
-        sess.aiText = final;
-        store.saveAiExplanation(q.id, final, q.legalBasis || '');
-      } catch (err) {
-        if (err?.name !== 'AbortError') sess.aiError = formatAiError(err);
-      } finally {
-        sess.aiLoading = false;
-        explainAbort = null;
+        }
         render();
       }
-    };
+    });
 
     return h(
       'section',
@@ -430,7 +405,7 @@ export function createQuizView({ store, onOpenSettings }) {
                 disabled: hasAnswered,
                 onClick: () => {
                   sess.answers[String(q.id)] = idx;
-                  store.recordAnswer(q.id, idx === q.correctIndex);
+                  store.recordAnswer(q.id, idx === q.correctIndex, isExtendedQ);
                   render();
                 }
               },
@@ -439,30 +414,11 @@ export function createQuizView({ store, onOpenSettings }) {
             );
           })
         ),
-        h(
-          'div',
-          { style: { marginTop: '16px', display: 'flex', gap: '10px', flexWrap: 'wrap', alignItems: 'center' } },
-          h(
-            'button',
-            {
-              type: 'button',
-              className: 'btn btn-tonal btn-sm',
-              disabled: sess.aiLoading,
-              onClick: runExplain
-            },
-            sess.aiLoading ? h('span', { className: 'spinner sm' }) : svgIcon(ICONS.assistant),
-            sess.aiLoading ? 'Wyjaśniam…' : 'Wyjaśnij z AI'
-          ),
-          hasAnswered
-            ? h(
-                'span',
-                { style: { fontSize: '13.5px', fontWeight: '700', color: selected === q.correctIndex ? 'var(--tertiary)' : 'var(--error)' } },
-                selected === q.correctIndex ? '✓ Świetnie! Poprawna odpowiedź.' : `✗ Poprawna odpowiedź to ${letters[q.correctIndex]}.`
-              )
-            : null
-        ),
-        sess.aiText ? h('div', { className: 'ai-explain-box' }, sess.aiText) : null,
-        sess.aiError ? h('div', { className: 'error-banner', style: { marginTop: '12px' } }, sess.aiError) : null
+        isExtendedQ
+          ? h('div', { style: { marginTop: '10px', fontSize: '12px', color: 'var(--ink-muted)' } }, 'Pytanie spoza bazy 407 — nie wpływa na oficjalne statystyki konkursowe.')
+          : null,
+        hasAnswered ? renderOfflineExplanationCard(q, { isCorrect, selectedIndex: selected }) : null,
+        followUpNode
       ),
       h(
         'div',
@@ -476,8 +432,6 @@ export function createQuizView({ store, onOpenSettings }) {
             onClick: () => {
               stopExplain();
               sess.index -= 1;
-              sess.aiText = '';
-              sess.aiError = '';
               render();
             }
           },
@@ -501,8 +455,6 @@ export function createQuizView({ store, onOpenSettings }) {
               stopExplain();
               if (sess.index + 1 < sess.questions.length) {
                 sess.index += 1;
-                sess.aiText = '';
-                sess.aiError = '';
                 render();
               } else {
                 finishSession();
@@ -831,6 +783,17 @@ export function createQuizView({ store, onOpenSettings }) {
         title: `Mini-quiz: ${article.title}`,
         categoryId: article.categoryId,
         questions: related
+      });
+    },
+    startLessonQuiz(lesson) {
+      const qs = store.getLessonQuestions(lesson);
+      startSession({
+        mode: lesson.isExtended ? 'LESSON_EXTENDED' : 'LESSON_CHECK',
+        title: `L${lesson.id}: ${lesson.title}`,
+        categoryId: lesson.categoryId,
+        lessonId: lesson.id,
+        isExtended: Boolean(lesson.isExtended),
+        questions: qs
       });
     },
     startCustomQuizById(quizId) {

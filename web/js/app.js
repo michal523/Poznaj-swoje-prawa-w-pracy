@@ -1,5 +1,6 @@
 import { AtlasStore } from './storage.js';
 import { clear, h, svgIcon, ICONS } from './dom.js';
+import { createCourseView } from './views/courseView.js';
 import { createAtlasView } from './views/atlasView.js';
 import { createQuizView } from './views/quizView.js';
 import { createFlashcardView } from './views/flashcardView.js';
@@ -7,6 +8,7 @@ import { createAssistantView } from './views/assistantView.js';
 import { openSettingsModal } from './views/settingsModal.js';
 
 const TABS = [
+  { id: 'course', label: 'Kurs', icon: ICONS.course },
   { id: 'atlas', label: 'Atlas', icon: ICONS.atlas },
   { id: 'quizzes', label: 'Quizy', icon: ICONS.quizzes },
   { id: 'flashcards', label: 'Fiszki', icon: ICONS.flashcards },
@@ -57,7 +59,7 @@ async function bootstrap() {
   const dataSettingsBtn = document.getElementById('data-settings-btn');
   const brandMark = document.getElementById('brand-mark');
 
-  let activeTab = 'atlas';
+  let activeTab = 'course';
   let views = {};
 
   function showSettings() {
@@ -142,7 +144,7 @@ async function bootstrap() {
   }
 
   function switchTab(tabId, skipHash = false) {
-    if (!TABS.some((t) => t.id === tabId)) tabId = 'atlas';
+    if (!TABS.some((t) => t.id === tabId)) tabId = 'course';
     activeTab = tabId;
     if (!skipHash && window.location.hash !== `#${tabId}`) {
       history.replaceState(null, '', `#${tabId}`);
@@ -174,9 +176,10 @@ async function bootstrap() {
   });
 
   try {
-    const [questions, articles, heroUrl, symbolUrl] = await Promise.all([
+    const [questions, articles, lessons, heroUrl, symbolUrl] = await Promise.all([
       fetchJsonWithFallback(['./data/questions_bank.json', '../app/src/main/assets/questions_bank.json']),
       fetchJsonWithFallback(['./data/articles_seed.json', '../app/src/main/assets/articles_seed.json']),
+      fetchJsonWithFallback(['./data/lessons_seed.json', '../app/src/main/assets/lessons_seed.json']),
       resolveFirstExistingImage(['./assets/hero.jpg', '../app/src/main/res/drawable/img_atlas_hero_1796892867868.jpg']),
       resolveFirstExistingImage(['./assets/symbol.jpg', '../app/src/main/res/drawable/ic_atlas_symbol_1796892828502.jpg'])
     ]);
@@ -186,9 +189,16 @@ async function bootstrap() {
       brandMark.appendChild(h('img', { src: symbolUrl, alt: 'Logo Atlas Prawa Pracy' }));
     }
 
-    store.setSeedData(questions, articles);
+    store.setSeedData(questions, articles, lessons);
 
     const quizView = createQuizView({ store, onOpenSettings: showSettings });
+    const courseView = createCourseView({
+      store,
+      onStartLessonQuiz: (lesson) => {
+        switchTab('quizzes');
+        quizView.startLessonQuiz(lesson);
+      }
+    });
     const assistantView = createAssistantView({
       store,
       onOpenSettings: showSettings,
@@ -221,6 +231,7 @@ async function bootstrap() {
     const flashcardView = createFlashcardView({ store, onOpenSettings: showSettings });
 
     views = {
+      course: courseView,
       atlas: atlasView,
       quizzes: quizView,
       flashcards: flashcardView,
@@ -232,7 +243,7 @@ async function bootstrap() {
     });
 
     const initialHash = window.location.hash.replace('#', '');
-    switchTab(TABS.some((t) => t.id === initialHash) ? initialHash : 'atlas', true);
+    switchTab(TABS.some((t) => t.id === initialHash) ? initialHash : 'course', true);
   } catch (err) {
     clear(mainEl);
     mainEl.appendChild(

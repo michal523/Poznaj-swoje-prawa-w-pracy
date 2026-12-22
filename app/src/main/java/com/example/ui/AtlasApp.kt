@@ -10,10 +10,12 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.MenuBook
 import androidx.compose.material.icons.filled.Quiz
+import androidx.compose.material.icons.filled.School
 import androidx.compose.material.icons.filled.Style
 import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.MenuBook
 import androidx.compose.material.icons.outlined.Quiz
+import androidx.compose.material.icons.outlined.School
 import androidx.compose.material.icons.outlined.Style
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -47,15 +49,20 @@ import com.example.ui.screens.AiAssistantScreen
 import com.example.ui.screens.ArticleDetailScreen
 import com.example.ui.screens.ArticleEditorScreen
 import com.example.ui.screens.AtlasScreen
+import com.example.ui.screens.CourseScreen
 import com.example.ui.screens.CustomQuizBuilderScreen
 import com.example.ui.screens.FlashcardScreen
+import com.example.ui.screens.LessonReaderScreen
 import com.example.ui.screens.QuizHubScreen
 import com.example.ui.screens.QuizSessionScreen
 import com.example.ui.viewmodel.AiAssistantViewModel
 import com.example.ui.viewmodel.AtlasViewModel
+import com.example.ui.viewmodel.CourseViewModel
 import com.example.ui.viewmodel.FlashcardViewModel
 import com.example.ui.viewmodel.QuizViewModel
 
+private const val ROUTE_COURSE = "course"
+private const val ROUTE_LESSON_READER = "lesson_reader/{lessonId}"
 private const val ROUTE_ATLAS = "atlas"
 private const val ROUTE_ARTICLE_DETAIL = "article_detail/{articleId}"
 private const val ROUTE_ARTICLE_EDITOR = "article_editor"
@@ -74,6 +81,13 @@ private data class TopDestination(
 )
 
 private val TOP_DESTINATIONS = listOf(
+    TopDestination(
+        route = ROUTE_COURSE,
+        labelRes = R.string.nav_course,
+        selectedIcon = Icons.Filled.School,
+        unselectedIcon = Icons.Outlined.School,
+        testTag = "nav_tab_course"
+    ),
     TopDestination(
         route = ROUTE_ATLAS,
         labelRes = R.string.nav_atlas,
@@ -108,6 +122,7 @@ private val TOP_DESTINATIONS = listOf(
 fun AtlasApp(container: AtlasAppContainer) {
     val navController = rememberNavController()
 
+    val courseViewModel: CourseViewModel = viewModel(factory = CourseViewModel.factory(container))
     val atlasViewModel: AtlasViewModel = viewModel(factory = AtlasViewModel.factory(container))
     val quizViewModel: QuizViewModel = viewModel(factory = QuizViewModel.factory(container))
     val flashcardViewModel: FlashcardViewModel = viewModel(factory = FlashcardViewModel.factory(container))
@@ -151,7 +166,7 @@ fun AtlasApp(container: AtlasAppContainer) {
                                         contentDescription = label
                                     )
                                 },
-                                label = { Text(label) },
+                                label = { Text(label, maxLines = 1) },
                                 modifier = Modifier.testTag(dest.testTag)
                             )
                         }
@@ -189,9 +204,54 @@ fun AtlasApp(container: AtlasAppContainer) {
 
                 NavHost(
                     navController = navController,
-                    startDestination = ROUTE_ATLAS,
+                    startDestination = ROUTE_COURSE,
                     modifier = Modifier.weight(1f)
                 ) {
+                    composable(ROUTE_COURSE) {
+                        val state by courseViewModel.uiState.collectAsStateWithLifecycle()
+                        CourseScreen(
+                            uiState = state,
+                            onSearchChange = courseViewModel::setSearchQuery,
+                            onFilterChange = courseViewModel::setFilterMode,
+                            onOpenLesson = { lessonId ->
+                                navController.navigate("lesson_reader/$lessonId")
+                            },
+                            onStartLessonQuiz = { lesson ->
+                                quizViewModel.startLessonQuiz(lesson)
+                                navController.navigate(ROUTE_QUIZ_SESSION)
+                            }
+                        )
+                    }
+
+                    composable(
+                        route = ROUTE_LESSON_READER,
+                        arguments = listOf(navArgument("lessonId") { type = NavType.IntType })
+                    ) { entry ->
+                        val lessonId = entry.arguments?.getInt("lessonId") ?: 1
+                        val courseState by courseViewModel.uiState.collectAsStateWithLifecycle()
+                        val lesson = courseState.allLessons.firstOrNull { it.id == lessonId }
+                        val idx = courseState.allLessons.indexOfFirst { it.id == lessonId }
+                        val prevLesson = if (idx > 0) courseState.allLessons.getOrNull(idx - 1) else null
+                        val nextLesson = if (idx >= 0) courseState.allLessons.getOrNull(idx + 1) else null
+                        LessonReaderScreen(
+                            lesson = lesson,
+                            progress = courseState.progressMap[lessonId],
+                            prevLesson = prevLesson,
+                            nextLesson = nextLesson,
+                            onBack = { navController.popBackStack() },
+                            onToggleRead = courseViewModel::markLessonRead,
+                            onOpenLesson = { targetId ->
+                                navController.navigate("lesson_reader/$targetId") {
+                                    popUpTo(ROUTE_LESSON_READER) { inclusive = true }
+                                }
+                            },
+                            onStartQuiz = { target ->
+                                quizViewModel.startLessonQuiz(target)
+                                navController.navigate(ROUTE_QUIZ_SESSION)
+                            }
+                        )
+                    }
+
                     composable(ROUTE_ATLAS) {
                         val state by atlasViewModel.uiState.collectAsStateWithLifecycle()
                         AtlasScreen(
@@ -317,6 +377,9 @@ fun AtlasApp(container: AtlasAppContainer) {
                             onNextQuestion = quizViewModel::nextQuestion,
                             onPreviousQuestion = quizViewModel::previousQuestion,
                             onExplainWithAi = { quizViewModel.explainCurrentQuestionWithAi() },
+                            onFollowUpInputChange = quizViewModel::updateFollowUpInput,
+                            onSendFollowUp = quizViewModel::sendFollowUpQuestion,
+                            onClearFollowUp = quizViewModel::clearFollowUpThread,
                             onFinishEarly = quizViewModel::finishQuiz,
                             onExit = {
                                 quizViewModel.exitQuiz()
@@ -362,7 +425,10 @@ fun AtlasApp(container: AtlasAppContainer) {
                             onPreviousCard = flashcardViewModel::previousCard,
                             onShuffleDeck = flashcardViewModel::shuffleDeck,
                             onMarkMastered = flashcardViewModel::markMastered,
-                            onExplainWithAi = flashcardViewModel::explainCurrentCardWithAi
+                            onExplainWithAi = flashcardViewModel::explainCurrentCardWithAi,
+                            onFollowUpInputChange = flashcardViewModel::updateFollowUpInput,
+                            onSendFollowUp = flashcardViewModel::sendFollowUpQuestion,
+                            onClearFollowUp = flashcardViewModel::clearFollowUpThread
                         )
                     }
 
