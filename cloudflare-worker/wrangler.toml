@@ -5,6 +5,7 @@
 name = "atlas-prawa-ai-proxy"
 main = "worker.js"
 compatibility_date = "2025-11-01"
+workers_dev = true
 
 [vars]
 # Dozwolone adresy stron (bez gwiazdki *). Oddzielaj przecinkiem.
@@ -18,8 +19,6 @@ RATE_LIMIT_MAX = "8"
 RATE_LIMIT_WINDOW_SEC = "21600"
 BURST_LIMIT_MAX = "4"
 
-# Odkomentuj i wklej ID po utworzeniu KV namespace: `npx wrangler kv namespace create QUOTA_KV`
-# lub podepnij zmienną QUOTA_KV w panelu Cloudflare -> Worker -> Settings -> Bindings.
-# [[kv_namespaces]]
-# binding = "QUOTA_KV"
-# id = "WKLEJ_TUTAJ_ID_KV"
+[[kv_namespaces]]
+binding = "QUOTA_KV"
+id = "ef616c5f38594e8caa993551d0b13971"

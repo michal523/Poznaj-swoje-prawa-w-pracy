@@ -2,7 +2,7 @@
 // Właściciel strony wkleja adres swojego Workera raz po wdrożeniu z folderu /cloudflare-worker/.
 // NIGDY nie wpisuj tutaj klucza API (np. sk-or-v1-...). Klucz żyje wyłącznie w Cloudflare Secret.
 
-export const DEFAULT_PROXY_URL = '';
+export const DEFAULT_PROXY_URL = 'https://atlas-prawa-ai-proxy.michaljaracz11.workers.dev';
 
 export const PUBLIC_FREE_PROVIDER_ID = 'PUBLIC_FREE';
 export const DEFAULT_FREE_MODEL_LABEL = 'Darmowe AI (OpenRouter Free)';
