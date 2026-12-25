@@ -22,13 +22,13 @@ Koszt: **0 zł** (darmowy plan Cloudflare Workers + darmowe modele OpenRouter).
 3. Przejdź do **Compute (Workers) → Workers & Pages → Create → Create Worker**.
 4. Nadaj nazwę (np. `atlas-prawa-ai-proxy`), kliknij **Deploy**, a następnie **Edit code**.
 5. Wklej zawartość pliku `worker.js` z tego folderu i kliknij **Deploy**.
-6. W ustawieniach Workera (**Settings → Variables and Secrets**) dodaj:
-   - **Secret** o nazwie `OPENROUTER_API_KEY` → wklej klucz `sk-or-v1-...` z kroku 1.
-   - *(Opcjonalnie)* **Variable** `ALLOWED_ORIGINS` = `https://michal523.github.io` (jeśli hostujesz stronę pod własną domeną, wpisz ją tutaj).
+6. W ustawieniach Workera (**Settings**) dodaj **runtime** sekret (uważaj, żeby nie wpisać go wyłącznie w sekcji *Build variables*!):
+   - W sekcji **Variables and secrets → Add** wybierz typ **Secret**, nazwa `OPENROUTER_API_KEY` → wklej nowy klucz `sk-or-v1-...` z kroku 1 i kliknij **Deploy**.
+   - *(Opcjonalnie)* **Variable** `ALLOWED_ORIGINS` = `https://michal523.github.io` (uwaga: przeglądarka wysyła w nagłówku `Origin` **samą domenę** bez ścieżki `/Poznaj-swoje-prawa-w-pracy`).
    - *(Opcjonalnie)* **Variable** `RATE_LIMIT_MAX` = `8` i `RATE_LIMIT_WINDOW_SEC` = `21600` (odnowienie co 6 godzin).
-7. W **Settings → Bindings → Add → KV Namespace** podepnij zmienną **`QUOTA_KV`** do utworzonej przestrzeni `atlas-quota-kv`.
+7. Baza **`QUOTA_KV`** jest już podpięta automatycznie w `wrangler.toml`.
 
-Skopiuj adres Workera, np.: `https://atlas-prawa-ai-proxy.twoja-nazwa.workers.dev`.
+Strona działa pod adresem `https://michal523.github.io/Poznaj-swoje-prawa-w-pracy`, a adres Workera to np. `https://atlas-prawa-ai-proxy.twoja-nazwa.workers.dev`.
 
 ---
 

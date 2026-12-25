@@ -415,8 +415,8 @@ export default {
     ];
     const models = resolveAllowedModels(env.OPENROUTER_MODELS);
     const referer = origin && isOriginAllowed(origin, allowedSet)
-      ? origin
-      : 'https://michal523.github.io';
+      ? `${origin}/Poznaj-swoje-prawa-w-pracy`
+      : 'https://michal523.github.io/Poznaj-swoje-prawa-w-pracy';
 
     const result = await callOpenRouterQueue({
       apiKey: env.OPENROUTER_API_KEY,

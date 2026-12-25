@@ -518,11 +518,23 @@ button {
   color: var(--ink);
 }
 
+.btn svg {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+
 .btn-sm {
   min-height: 36px;
   padding: 0 12px;
   font-size: 13px;
   border-radius: var(--radius-sm);
+  white-space: nowrap;
+}
+
+.btn-sm svg {
+  width: 16px;
+  height: 16px;
 }
 
 /* Surfaces & cards */
@@ -1317,20 +1329,41 @@ button {
   border-radius: var(--radius-lg);
   padding: 10px 12px;
   display: flex;
-  gap: 10px;
-  align-items: flex-end;
+  gap: 8px;
+  align-items: center;
   box-shadow: var(--shadow-md);
 }
 
 .chat-composer textarea {
   flex: 1;
+  min-width: 0;
   min-height: 44px;
   max-height: 150px;
   border: 0;
   background: transparent;
   resize: none;
   padding: 10px 6px;
+  line-height: 1.4;
+  font-size: 14.5px;
+  color: var(--ink);
   outline: none;
+}
+
+.chat-composer .btn {
+  flex-shrink: 0;
+  min-height: 44px;
+  min-width: 44px;
+  white-space: nowrap;
+}
+
+.chat-composer .btn svg {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+
+.chat-composer .btn-primary {
+  padding: 0 12px;
 }
 
 .prompt-grid {
