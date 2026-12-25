@@ -16,7 +16,8 @@
         "bullets": [
           "Pracownik (art. 2 KP): osoba fizyczna zatrudniona wyłącznie na podstawie umowy o pracę, powołania, wyboru, mianowania lub spółdzielczej umowy o pracę.",
           "Pracodawca (art. 3 KP): jednostka organizacyjna (nawet bez osobowości prawnej, np. spółka jawna czy szkoła) albo osoba fizyczna, jeżeli zatrudniają one pracowników.",
-          "Ryzyko produkcyjne, gospodarcze, techniczne i osobowe ponosi zawsze pracodawca — nie może go przerzucać na pracownika."
+          "Ryzyko produkcyjne, gospodarcze, techniczne i osobowe ponosi zawsze pracodawca — nie może go przerzucać na pracownika.",
+          "Podstawowe zasady poza samym zatrudnieniem (art. 11¹–11³ KP): pracodawca musi szanować godność i dobra osobiste pracownika, zapewniać równe traktowanie oraz przeciwdziałać wszelkiej dyskryminacji."
         ]
       },
       {
@@ -34,7 +35,8 @@
         "bullets": [
           "Na czele PIP stoi Główny Inspektor Pracy (powoływany przez Marszałka Sejmu).",
           "Inspektorzy pracy mogą przeprowadzać kontrole o każdej porze dnia i nocy bez uprzedzenia, wydawać nakazy, wystąpienia i nakładać mandaty.",
-          "Nadzór nad działalnością PIP w zakresie wskazanym ustawą sprawuje także Rada Ochrony Pracy."
+          "Nadzór nad działalnością PIP w zakresie wskazanym ustawą sprawuje także Rada Ochrony Pracy.",
+          "Uprawnienia kontrolne inspektora PIP: prawo wstępu bez zapowiedzi o każdej porze dnia i nocy, żądanie dokumentów i wyjaśnień, wydawanie nakazów (np. usunięcia uchybień BHP lub wypłaty należnej pensji), wystąpień, nakładanie mandatów karnych oraz wnoszenie powództwa o ustalenie stosunku pracy (art. 63¹ KPC)."
         ]
       },
       {
@@ -42,7 +44,8 @@
         "body": "Źródłami prawa pracy są: Konstytucja RP, Kodeks pracy, inne ustawy i rozporządzenia, a także specyficzne akty wewnątrzzakładowe — układy zbiorowe pracy, porozumienia zbiorowe, regulaminy i statuty. Zgodnie z zasadą uprzywilejowania pracownika (art. 18 KP) postanowienia umów o pracę i aktów niższej rangi nie mogą być mniej korzystne niż przepisy prawa pracy.",
         "bullets": [
           "Zapis gorszy dla pracownika w umowie (np. 15 dni urlopu zamiast 20) jest z mocy prawa nieważny — automatycznie zastępuje go norma ustawowa.",
-          "Zapis korzystniejszy (np. 30 dni urlopu, dłuższy okres wypowiedzenia na korzyść pracownika) jest w pełni ważny i wiążący."
+          "Zapis korzystniejszy (np. 30 dni urlopu, dłuższy okres wypowiedzenia na korzyść pracownika) jest w pełni ważny i wiążący.",
+          "Hierarchia źródeł prawa pracy (art. 9 KP): Konstytucja RP → ustawy (w tym Kodeks pracy) i ratyfikowane umowy międzynarodowe → rozporządzenia wykonawcze → układy zbiorowe pracy i porozumienia → regulaminy pracy/wynagradzania → umowa o pracę. Żaden akt niższego rzędu nie może być mniej korzystny dla pracownika niż akt wyższego rzędu."
         ]
       }
     ],
@@ -127,9 +130,9 @@
     "order": 2,
     "isExtended": false,
     "title": "Nawiązanie stosunku pracy i treść umowy",
-    "subtitle": "Cechy stosunku pracy, 5 podstaw zatrudnienia, forma pisemna, elementy umowy oraz informacja o warunkach zatrudnienia",
+    "subtitle": "Cechy stosunku pracy, 5 podstaw zatrudnienia, forma pisemna, treść umowy oraz WSZYSTKIE terminy zgłoszeń (ZUS, pracownik, PPK, PIP, Sanepid)",
     "readingMinutes": 10,
-    "legalBasis": "Art. 11, 18, 22, 25–29, 68–70, 84 KP",
+    "legalBasis": "Art. 11, 18, 22, 25–29, 68–70, 84, 229, 237³ KP; Ustawa o SUS (art. 36 ust. 4); Ustawa o PPK",
     "overview": "Nawet jeśli strony nazwą dokument „zleceniem”, o istnieniu stosunku pracy przesądzają faktyczne warunki jej wykonywania. Ta lekcja porządkuje wszystkie elementy konieczne do ważnego zawarcia umowy o pracę, obowiązkowe zapisy oraz 7-dniowy termin przekazania informacji o warunkach zatrudnienia.",
     "sections": [
       {
@@ -161,26 +164,38 @@
         ]
       },
       {
-        "title": "Informacja o warunkach zatrudnienia — termin 7 dni (art. 29 § 3 KP)",
-        "body": "Niezależnie od samej umowy pracodawca musi przekazać pracownikowi (w postaci papierowej lub elektronicznej) rozszerzoną informację o warunkach zatrudnienia — m.in. o normach czasu pracy, przerwach, zasadach nadgodzin, wymiarze urlopu, długości okresu wypowiedzenia oraz o układzie zbiorowym.",
+        "title": "Informacja o warunkach zatrudnienia i zgłoszenia do instytucji (terminy)",
+        "body": "Przy zatrudnianiu nowego pracownika często myli się dwa różne obowiązki: przekazanie informacji SAMEMU PRACOWNIKOWI (art. 29 § 3 KP) oraz zgłoszenie pracownika do instytucji (przede wszystkim ZUS). Poniżej masz wszystkie kluczowe terminy w jednym miejscu:",
         "bullets": [
-          "Termin przekazania: nie później niż w ciągu 7 dni od dnia dopuszczenia pracownika do pracy.",
-          "Informację o nazwie instytucji zabezpieczenia społecznego (ZUS) przekazuje się w terminie 30 dni (chyba że pracownik sam wybiera instytucję)."
+          "Przed dopuszczeniem do pracy: orzeczenie lekarskie ze wstępnych badań (art. 229 KP), szkolenie wstępne BHP (art. 237³ KP) oraz pisemna umowa lub pisemne potwierdzenie warunków (art. 29 § 2 KP).",
+          "Do 7 dni od rozpoczęcia pracy — ZGŁOSZENIE DO ZUS (ZUS ZUA): pracodawca zgłasza pracownika do ubezpieczeń społecznych i zdrowotnego (art. 36 ust. 4 ustawy o systemie ubezpieczeń społecznych). Przy wyrejestrowaniu po końcu umowy (ZUS ZWUA) również obowiązuje 7 dni.",
+          "Do 7 dni od dopuszczenia do pracy — INFORMACJA DLA PRACOWNIKA (art. 29 § 3 pkt 1–2 KP): m.in. normy czasu pracy, przerwy, nadgodziny, urlop, długość okresu wypowiedzenia oraz układ zbiorowy.",
+          "Do 30 dni od dopuszczenia do pracy — INFORMACJA DLA PRACOWNIKA O ZUS (art. 29 § 3 pkt 3 KP): to wyłącznie przekazanie pracownikowi nazwy instytucji zabezpieczenia społecznego (ZUS), do której trafiają składki — NIE termin zgłoszenia do ZUS!",
+          "PPK (Pracownicze Plany Kapitałowe): zawarcie umowy o prowadzenie PPK najwcześniej po 14 dniach zatrudnienia, a najpóźniej do 10. dnia miesiąca następującego po miesiącu, w którym upłynęły 3 miesiące (90 dni) zatrudnienia (chyba że pracownik złoży pisemną rezygnację).",
+          "PIP, Sanepid i Urząd Skarbowy: NIE ma już obowiązku zgłaszania samego zatrudnienia zwykłego pracownika do PIP ani Sanepidu (dawny 30-dniowy wymóg zniesiono!). Do Urzędu Skarbowego też nie składa się osobnego zgłoszenia zatrudnienia — pracodawca rozlicza miesięczne zaliczki PIT (do 20. dnia nast. miesiąca) oraz roczny PIT-11."
         ]
       }
     ],
     "numbers": [
       {
-        "label": "Informacja o warunkach zatrudnienia",
+        "label": "Zgłoszenie pracownika do ZUS (ZUS ZUA)",
         "value": "7 dni od rozpoczęcia pracy"
       },
       {
-        "label": "Informacja o ZUS / zabezpieczeniu",
-        "value": "30 dni od rozpoczęcia pracy"
+        "label": "Informacja o warunkach dla pracownika",
+        "value": "7 dni od dopuszczenia"
       },
       {
-        "label": "Rodzaje umów o pracę",
-        "value": "3 (próbna, określona, nieokreślona)"
+        "label": "Informacja DLA pracownika o nazwie ZUS",
+        "value": "30 dni (nie zgłoszenie do ZUS!)"
+      },
+      {
+        "label": "Zgłoszenie zwykłego pracownika do PIP / Sanepidu",
+        "value": "brak obowiązku (zniesione)"
+      },
+      {
+        "label": "Zapis do PPK (jeśli brak rezygnacji)",
+        "value": "do 10. dnia mies. po 90 dniach"
       },
       {
         "label": "Umowa ustna o pracę",
@@ -213,6 +228,7 @@
       ]
     },
     "exceptions": [
+      "Najczęstsza pułapka terminowa: zgłoszenie pracownika DO ZUS (ZUS ZUA) to 7 DNI od rozpoczęcia pracy, a 30 DNI dotyczy wyłącznie pisemnej informacji DLA PRACOWNIKA o nazwie instytucji ZUS (art. 29 § 3 pkt 3 KP)!",
       "Klasyczna pułapka testowa: „Umowa o pracę nie zawarta na piśmie jest nieważna” — FAŁSZ! Jest WAŻNA, ponieważ forma pisemna nie jest zastrzeżona pod rygorem nieważności.",
       "Stosunek pracy nawiązuje się w dniu określonym w umowie jako dzień rozpoczęcia pracy, a nie w dniu jej podpisania (jeśli te daty są różne!).",
       "Zrzeczenie się prawa do wynagrodzenia przez pracownika jest bezskuteczne nawet wtedy, gdy pracownik dobrowolnie podpisał takie oświadczenie."
@@ -279,7 +295,8 @@
           "Aneks przedłużający czas trwania umowy na czas określony traktuje się jak zawarcie KOLEJNEJ umowy na czas określony (wlicza się do limitu 3 umów!).",
           "Przerwy między umowami NIE zerują limitu 33/3.",
           "Wyjątki (art. 25¹ § 4 KP): limity NIE dotyczą umów w celu zastępstwa (trwa na czas usprawiedliwionej nieobecności zastępowanego!), pracy dorywczej lub sezonowej, pracy na okres kadencji oraz gdy pracodawca wskaże obiektywne przyczyny leżące po jego stronie.",
-          "Obowiązek wobec PIP: przy zawarciu umowy z obiektywnych przyczyn leżących po stronie pracodawcy trzeba zawiadomić właściwego Okręgowego Inspektora Pracy w terminie 5 dni roboczych od dnia zawarcia umowy!"
+          "Obowiązek wobec PIP: przy zawarciu umowy z obiektywnych przyczyn leżących po stronie pracodawcy trzeba zawiadomić właściwego Okręgowego Inspektora Pracy w terminie 5 dni roboczych od dnia zawarcia umowy!",
+          "Wyjątki od limitu 33 miesięcy i 3 umów (art. 25¹ § 4 KP): umowa na zastępstwo, praca dorywcza lub sezonowa, praca przez okres kadencji oraz obiektywne przyczyny leżące po stronie pracodawcy (wtedy obowiązkowe zawiadomienie OIP w ciągu 5 dni roboczych od zawarcia umowy!)."
         ]
       },
       {
@@ -289,7 +306,8 @@
           "Wniosek o zmianę umowy na czas nieokreślony / bardziej przewidywalne warunki (art. 29³ KP): przysługuje pracownikowi zatrudnionemu co najmniej 6 miesięcy (z wyjątkiem osób na okresie próbnym w dniu złożenia wniosku) — raz w roku kalendarzowym, z obowiązkiem odpowiedzi pracodawcy w ciągu 1 miesiąca.",
           "Przejście zakładu pracy na nowego pracodawcę (art. 23¹ KP): wszystkie umowy o pracę pozostają w mocy z mocy prawa, a nowy pracodawca wstępuje w miejsce dotychczasowego.",
           "Powierzenie innej pracy (art. 42 § 4 KP): bez wypowiedzenia zmieniającego, gdy wymagają tego uzasadnione potrzeby pracodawcy, na okres nieprzekraczający 3 miesięcy w roku kalendarzowym, bez obniżenia wynagrodzenia i zgodnie z kwalifikacjami pracownika.",
-          "Zmiana systemu czasu pracy nie wymaga porozumienia ani wypowiedzenia zmieniającego (chyba że konkretny system został wpisany do umowy o pracę)."
+          "Zmiana systemu czasu pracy nie wymaga porozumienia ani wypowiedzenia zmieniającego (chyba że konkretny system został wpisany do umowy o pracę).",
+          "Przejście zakładu pracy na nowego pracodawcę (art. 23¹ KP): dotychczasowe umowy przechodzą automatycznie na tych samych warunkach. Pracowników należy powiadomić na piśmie co najmniej 30 dni wcześniej; pracownik może rozwiązać umowę bez wypowiedzenia za 7-dniowym uprzedzeniem w ciągu 2 miesięcy od przejścia."
         ]
       }
     ],
@@ -418,7 +436,9 @@
         "bullets": [
           "Urlop i inna usprawiedliwiona nieobecność (art. 41 KP): pracodawca nie może wypowiedzieć umowy w czasie urlopu wypoczynkowego ani innej usprawiedliwionej nieobecności (np. choroby), dopóki nie upłynie okres z art. 53 KP.",
           "Wypowiedzenie zmieniające wobec osoby w wieku przedemerytalnym (art. 43 KP) jest wyjątkowo dopuszczalne m.in. przy wprowadzeniu nowych zasad wynagradzania dotyczących ogółu pracowników (lub danej grupy) albo przy utracie zdolności do pracy potwierdzonej orzeczeniem lekarskim.",
-          "Odwołanie do sądu pracy (art. 45 KP): pracownik może odwołać się od nieuzasadnionego lub niezgodnego z prawem wypowiedzenia umowy na czas określony lub nieokreślony (termin: 21 dni!)."
+          "Odwołanie do sądu pracy (art. 45 KP): pracownik może odwołać się od nieuzasadnionego lub niezgodnego z prawem wypowiedzenia umowy na czas określony lub nieokreślony (termin: 21 dni!).",
+          "Wypowiedzenie zmieniające warunki pracy lub płacy (art. 42 KP): wymaga formy pisemnej i propozycji nowych warunków. Jeśli pracownik nie odmówi do połowy okresu wypowiedzenia — uważa się, że je przyjął; jeśli odmówi — umowa rozwiązuje się z końcem okresu wypowiedzenia.",
+          "Upadłość i likwidacja pracodawcy (art. 41¹ KP): wyłącza ochronę przed wypowiedzeniem (w tym przedemerytalną, urlopową, chorobową i ciążową) — okres wypowiedzenia można też skrócić z 3 miesięcy do 1 miesiąca z odszkodowaniem za pozostałe 2 miesiące."
         ]
       },
       {
@@ -427,7 +447,8 @@
         "bullets": [
           "Staż < 2 lata u danego pracodawcy → 1-miesięczne wynagrodzenie.",
           "Staż od 2 do 8 lat → 2-miesięczne wynagrodzenie.",
-          "Staż > 8 lat → 3-miesięczne wynagrodzenie."
+          "Staż > 8 lat → 3-miesięczne wynagrodzenie.",
+          "Kiedy zwolnienie jest „grupowe” (w firmie ≥20 pracowników, w ciągu 30 dni)? Gdy obejmuje co najmniej: 10 pracowników (firma <100 osób), 10% pracowników (100–299 osób) albo 30 pracowników (≥300 osób). Odprawa przysługuje także przy zwolnieniu indywidualnym z wyłącznych przyczyn firmy."
         ]
       }
     ],
@@ -554,7 +575,8 @@
           "Ciężkie naruszenie podstawowych obowiązków pracowniczych (np. nietrzeźwość, nieusprawiedliwiona nieobecność, kradzież).",
           "Popełnienie przez pracownika w czasie trwania umowy przestępstwa uniemożliwiającego dalsze zatrudnianie na stanowisku — jeśli przestępstwo jest oczywiste lub stwierdzone prawomocnym wyrokiem.",
           "Zawiniona przez pracownika utrata uprawnień koniecznych do wykonywania pracy na zajmowanym stanowisku (np. prawa jazdy u kierowcy).",
-          "TERMIN ZAWITY (art. 52 § 2 KP): rozwiązanie nie może nastąpić po upływie 1 miesiąca od uzyskania przez pracodawcę wiadomości o okoliczności uzasadniającej zwolnienie!"
+          "TERMIN ZAWITY (art. 52 § 2 KP): rozwiązanie nie może nastąpić po upływie 1 miesiąca od uzyskania przez pracodawcę wiadomości o okoliczności uzasadniającej zwolnienie!",
+          "Trzy zamknięte przyczyny dyscyplinarki (art. 52 § 1 KP): (1) ciężkie naruszenie podstawowych obowiązków pracowniczych, (2) popełnienie w czasie umowy przestępstwa oczywistego lub stwierdzonego prawomocnym wyrokiem uniemożliwiającego dalszą pracę, (3) zawiniona utrata uprawnień koniecznych do pracy (np. prawa jazdy u kierowcy)."
         ]
       },
       {
@@ -563,7 +585,8 @@
         "bullets": [
           "Choroba (art. 53 § 1 KP): pracodawca może rozwiązać umowę, jeśli niezdolność do pracy trwa dłużej niż 3 miesiące (gdy pracownik był zatrudniony u danego pracodawcy krócej niż 6 miesięcy) albo dłużej niż łączny okres pobierania z tego tytułu wynagrodzenia i zasiłku oraz świadczenia rehabilitacyjnego przez pierwsze 3 miesiące (staż ≥6 mies. lub wypadek/choroba zawodowa).",
           "Inna usprawiedliwiona nieobecność niż choroba (np. opieka): powyżej 1 miesiąca.",
-          "Rozwiązanie przez pracownika (art. 55 § 1¹ KP): pracownik może rozwiązać umowę bez wypowiedzenia, gdy pracodawca dopuścił się ciężkiego naruszenia podstawowych obowiązków wobec pracownika (np. uporczywie nie wypłaca pensji) — pracownikowi przysługuje wtedy odszkodowanie! Termin: również 1 miesiąc od wiadomości."
+          "Rozwiązanie przez pracownika (art. 55 § 1¹ KP): pracownik może rozwiązać umowę bez wypowiedzenia, gdy pracodawca dopuścił się ciężkiego naruszenia podstawowych obowiązków wobec pracownika (np. uporczywie nie wypłaca pensji) — pracownikowi przysługuje wtedy odszkodowanie! Termin: również 1 miesiąc od wiadomości.",
+          "Rozwiązanie przez pracownika z winy firmy (art. 55 § 1¹ KP): przy ciężkim naruszeniu obowiązków przez pracodawcę (np. chroniczny brak wypłaty pensji, rażące zagrożenie BHP) pracownik ma prawo do odszkodowania w wysokości wynagrodzenia za okres wypowiedzenia, a skutek traktuje się jak wypowiedzenie przez pracodawcę."
         ]
       },
       {
@@ -704,7 +727,11 @@
       {
         "title": "Szerszy kontekst: okres przechowywania akt pracowniczych (art. 94 pkt 9b KP)",
         "body": "Od 2019 r. dokumentację pracowniczą (akta osobowe i listy płac) dla pracowników zatrudnionych po 1 stycznia 2019 r. przechowuje się przez 10 lat (licząc od końca roku kalendarzowego, w którym ustał stosunek pracy). Dla zatrudnionych przed 1999 r. obowiązuje co do zasady okres 50 lat, a dla lat 1999–2018 — 50 lat, chyba że pracodawca złożył raport informacyjny ZUS skracający go do 10 lat.",
-        "bullets": []
+        "bullets": [
+          "10 lat — dla pracowników zatrudnionych od 1 stycznia 2019 r. (oraz zatrudnionych w latach 1999–2018, jeśli pracodawca złożył do ZUS oświadczenie ZUS OSW i raporty informacyjne ZUS RIA).",
+          "50 lat — dla pracowników zatrudnionych przed 1 stycznia 1999 r. oraz dla zatrudnionych w latach 1999–2018 bez złożenia raportów RIA.",
+          "Liczenie terminu i odbiór akt: okres 10/50 lat liczy się od końca roku kalendarzowego, w którym ustał stosunek pracy. Wraz ze świadectwem pracy pracodawca przekazuje informację o okresie przechowywania dokumentacji oraz ma obowiązek wydać pracownikowi kopię akt na jego wniosek."
+        ]
       }
     ],
     "numbers": [
@@ -813,7 +840,8 @@
           "Polecenie pracodawcy (art. 67¹⁹ § 3 KP): możliwe wyjątkowo w czasie stanu nadzwyczajnego, stanu zagrożenia epidemicznego albo stanu epidemii oraz 3 miesięcy po ich odwołaniu (albo gdy z powodu siły wyższej zapewnienie BHP jest niemożliwe) — jeśli pracownik złoży oświadczenie o warunkach lokalowych i technicznych.",
           "Okazjonalna praca zdalna (art. 67³³ KP): na wniosek pracownika do 24 dni w roku kalendarzowym (pracodawca nie ma wtedy obowiązku wypłaty ekwiwalentu za prąd/internet).",
           "Koszty pracy zdalnej (art. 67²⁴ KP): przy stałej/hybrydowej pracy zdalnej pracodawca MUSI zapewnić materiały i narzędzia pracy oraz pokryć koszty energii elektrycznej i usług telekomunikacyjnych niezbędnych do pracy zdalnej (ekwiwalent lub ryczałt).",
-          "Wiążący wniosek o pracę zdalną przysługuje m.in. pracownicy w ciąży i rodzicowi dziecka do 4 lat (odmowa tylko ze względu na organizację lub rodzaj pracy)."
+          "Wiążący wniosek o pracę zdalną przysługuje m.in. pracownicy w ciąży i rodzicowi dziecka do 4 lat (odmowa tylko ze względu na organizację lub rodzaj pracy).",
+          "Zwrot kosztów pracy zdalnej (art. 67²⁴ KP): pracodawca musi zapewnić materiały/narzędzia, serwis oraz pokryć koszty energii elektrycznej i usług telekomunikacyjnych (może być ryczałt) — zwrot ten NIE podlega składkom ZUS ani podatkowi PIT."
         ]
       },
       {
@@ -829,7 +857,8 @@
         "bullets": [
           "Prewencyjna kontrola trzeźwości (art. 22¹c KP): dozwolona tylko wtedy, gdy jest niezbędna do ochrony życia i zdrowia pracowników/innych osób lub ochrony mienia — i musi być wprowadzona w układzie, regulaminie lub obwieszczeniu (pracownicy informowani min. 2 tygodnie przed startem).",
           "Monitoring wizyjny (art. 22² KP): przechowywanie nagrań obrazu maksymalnie przez 3 miesiące od dnia nagrania (wyjątek: gdy stanowią dowód w postępowaniu prawnym — do jego prawomocnego zakończenia). Zakaz kamer w szatniach, toaletach, stołówkach, palarniach i pomieszczeniach związków zawodowych!",
-          "Monitoring poczty elektronicznej (art. 22³ KP): wprowadzany w układzie, regulaminie lub obwieszczeniu; nie może naruszać tajemnicy korespondencji ani dóbr osobistych pracownika."
+          "Monitoring poczty elektronicznej (art. 22³ KP): wprowadzany w układzie, regulaminie lub obwieszczeniu; nie może naruszać tajemnicy korespondencji ani dóbr osobistych pracownika.",
+          "Progi trzeźwości przy kontroli (art. 22¹c KP): stan po użyciu alkoholu zaczyna się od 0,2‰ do 0,5‰ (0,1–0,25 mg/dm³ w wydychanym powietrzu), a stan nietrzeźwości powyżej 0,5‰ (>0,25 mg/dm³). Badania mogą dotyczyć także środków działających podobnie do alkoholu."
         ]
       },
       {
@@ -960,7 +989,9 @@
           "Płaca minimalna 2026: 4 806 zł brutto miesięcznie oraz 31,40 zł brutto/godz. (dla zleceń i usług).",
           "Przestój niezawiniony przez pracownika (art. 81 § 1 KP): przysługuje wynagrodzenie wynikające z osobistego zaszeregowania (stawka godzinowa/miesięczna), a jeśli takiego składnika nie wyodrębniono — 60% wynagrodzenia (nie mniej niż minimalne).",
           "Dodatek za porę nocną (art. 151⁸ KP): 20% stawki godzinowej wynikającej z minimalnego wynagrodzenia za pracę za każdą godzinę pracy w porze nocnej.",
-          "Dodatek za godziny nadliczbowe (art. 151¹ KP): 100% wynagrodzenia za nadgodziny w nocy, w niedziele i święta niebędące dniami pracy pracownika (oraz w dniu wolnym udzielonym w zamian), a 50% w pozostałych przypadkach."
+          "Dodatek za godziny nadliczbowe (art. 151¹ KP): 100% wynagrodzenia za nadgodziny w nocy, w niedziele i święta niebędące dniami pracy pracownika (oraz w dniu wolnym udzielonym w zamian), a 50% w pozostałych przypadkach.",
+          "Brutto a netto — co schodzi z pensji na umowie o pracę? Składki ZUS pracownika: emerytalna 9,76%, rentowa 1,5%, chorobowa 2,45% (razem 13,71%), następnie składka zdrowotna 9% (od podstawy po ZUS) oraz zaliczka PIT (12% powyżej kwoty wolnej 30 000 zł/rok).",
+          "PIT-0 dla młodych (do ukończenia 26 lat): przychody z umowy o pracę oraz umowy zlecenia są zwolnione z podatku dochodowego PIT do limitu 85 528 zł rocznie (nie dotyczy umowy o dzieło ani B2B!)."
         ]
       }
     ],
@@ -1085,7 +1116,9 @@
           "Limit finansowany przez pracodawcę w roku kalendarzowym: do 33 dni (pracownik do 50. r.ż.) albo do 14 dni (pracownik, który ukończył 50 lat).",
           "Zasiłek chorobowy z ubezpieczenia wypadkowego (wypadek przy pracy): 100% podstawy wymiaru (w oficjalnym kluczu PIP wskazuje się również wypadek w drodze do pracy — uwaga: w praktyce ZUS wypadek w drodze do pracy daje 100% zasiłku chorobowego z ubezpieczenia chorobowego!).",
           "Chorobowe NIE przysługuje w okresie urlopu bezpłatnego, urlopu wychowawczego i tymczasowego aresztowania.",
-          "Wysokość świadczenia chorobowego: standardowo 80% podstawy wymiaru — od 1.01.2022 r. także za pobyt w szpitalu (dawną obniżkę do 70% uchylono!). 100% przysługuje w ciąży, wskutek wypadku przy pracy / w drodze do lub z pracy, choroby zawodowej oraz dla kandydatów na dawców / dawców komórek, tkanek i narządów."
+          "Wysokość świadczenia chorobowego: standardowo 80% podstawy wymiaru — od 1.01.2022 r. także za pobyt w szpitalu (dawną obniżkę do 70% uchylono!). 100% przysługuje w ciąży, wskutek wypadku przy pracy / w drodze do lub z pracy, choroby zawodowej oraz dla kandydatów na dawców / dawców komórek, tkanek i narządów.",
+          "Okres wyczekiwania na zasiłek chorobowy: 30 dni nieprzerwanego ubezpieczenia na etacie (obowiązkowego) albo 90 dni na zleceniu (dobrowolnego). Bez wyczekiwania (od 1. dnia!) przysługuje m.in. absolwentom szkół/uczelni w ciągu 90 dni od dyplomu oraz przy wypadku w drodze do/z pracy.",
+          "Maksymalny okres pobierania zasiłku chorobowego: 182 dni (w tym 33/14 dni wynagrodzenia od firmy), a w ciąży i przy gruźlicy — 270 dni. Po tym okresie można ubiegać się o świadczenie rehabilitacyjne (do 12 miesięcy)."
         ]
       },
       {
@@ -1232,7 +1265,8 @@
         "bullets": [
           "Tygodniowy limit z nadgodzinami (art. 131 KP): przeciętnie 48 godzin w przyjętym okresie rozliczeniowym.",
           "Każde święto występujące w okresie rozliczeniowym i przypadające w innym dniu niż niedziela obniża wymiar czasu pracy o 8 godzin (art. 130 § 2 KP).",
-          "Rozkład czasu pracy (grafik, art. 129 § 3 KP): sporządza się na okres co najmniej 1 miesiąca i przekazuje pracownikowi co najmniej na 1 tydzień przed rozpoczęciem pracy w tym okresie."
+          "Rozkład czasu pracy (grafik, art. 129 § 3 KP): sporządza się na okres co najmniej 1 miesiąca i przekazuje pracownikowi co najmniej na 1 tydzień przed rozpoczęciem pracy w tym okresie.",
+          "Jak obliczyć wymiar czasu pracy w miesiącu (art. 130 KP)? Pomnóż 40 h × liczbę pełnych tygodni + 8 h × każdy pozostały dzień od poniedziałku do piątku − 8 h × każde święto wypadające w innym dniu niż niedziela. Dla niepełnego etatu wynik mnoży się przez ułamek etatu (np. 1/2)."
         ]
       },
       {
@@ -1243,7 +1277,8 @@
           "Zadaniowy (art. 140 KP): określony wymiarem zadań — gdy uzasadnia to rodzaj, organizacja lub miejsce pracy.",
           "Pracy weekendowej (art. 144 KP): praca wyłącznie w piątki, soboty, niedziele i święta (na pisemny wniosek pracownika, maks. 12 h/dobę).",
           "Przerywany (art. 139 KP): jedna przerwa w dobie trwająca nie dłużej niż 5 godzin (niewliczana do czasu pracy, płatna 50% przestoju).",
-          "Dyżur (art. 151⁵ KP): czas pozostawania w gotowości poza normalnymi godzinami — NIE wlicza się do czasu pracy, jeżeli podczas dyżuru pracownik nie wykonywał pracy."
+          "Dyżur (art. 151⁵ KP): czas pozostawania w gotowości poza normalnymi godzinami — NIE wlicza się do czasu pracy, jeżeli podczas dyżuru pracownik nie wykonywał pracy.",
+          "Popularne systemy czasu pracy: równoważny (dobowy wymiar do 12 h, wyjątkowo 16 h lub 24 h — z równoważeniem w okresie rozliczeniowym), zadaniowy (liczą się uzgodnione zadania, nie godziny przy biurku) oraz weekendowo-świąteczny (na pisemny wniosek pracownika)."
         ]
       },
       {
@@ -1395,7 +1430,9 @@
         "body": "Każdy pracodawca ma obowiązek prowadzić ewidencję czasu pracy pracownika (do celów prawidłowego ustalenia wynagrodzenia i innych świadczeń) i udostępniać ją na żądanie pracownika. Niezależnie od PIP w zakładach pracy może działać Społeczna Inspekcja Pracy (SIP).",
         "bullets": [
           "Ewidencja obejmuje m.in. liczbę godzin pracy, porę nocną, nadgodziny, niedziele i święta, dyżury, urlopy i zwolnienia.",
-          "Społecznego Inspektora Pracy (SIP) wybierają pracownicy zakładu pracy (na 4-letnią kadencję, wybory organizują zakładowe organizacje związkowe). SIP pełni społeczną kontrolę nad przestrzeganiem prawa pracy i BHP."
+          "Społecznego Inspektora Pracy (SIP) wybierają pracownicy zakładu pracy (na 4-letnią kadencję, wybory organizują zakładowe organizacje związkowe). SIP pełni społeczną kontrolę nad przestrzeganiem prawa pracy i BHP.",
+          "Kogo NIE dotyczy ewidencjonowanie dokładnych godzin pracy (art. 149 § 2 KP)? Pracowników w systemie zadaniowym, osób zarządzających zakładem pracy oraz otrzymujących ryczałt za nadgodziny lub pracę w porze nocnej (ale nadal trzeba ewidencjonować urlopy, choroby i inne nieobecności!).",
+          "Struktura i narzędzia SIP: w większych zakładach działają zakładowy, oddziałowy i grupowy Społeczny Inspektor Pracy. SIP wydaje zalecenia, uwagi i wnioski (pracodawca ma obowiązek prowadzić zakładową księgę zaleceń i uwag)."
         ]
       }
     ],
@@ -1505,7 +1542,9 @@
           "Limit roczny nadgodzin ze szczególnych potrzeb: 150 godzin (chyba że układ/regulamin/umowa ustali inaczej, maks. 416 h).",
           "Rekompensata czasem wolnym na PISEMNY WNIOSEK pracownika: w tym samym wymiarze (1:1 — np. 4 h za 4 h nadgodzin).",
           "Rekompensata czasem wolnym BEZ WNIOSKU pracownika (narzucona przez pracodawcę): o połowę wyższym (1:1,5 — np. 6 h za 4 h nadgodzin), najpóźniej do końca okresu rozliczeniowego!",
-          "Uwaga: odbiór czasu wolnego bez wniosku nie może spowodować obniżenia wynagrodzenia należnego pracownikowi za pełny miesięczny wymiar."
+          "Uwaga: odbiór czasu wolnego bez wniosku nie może spowodować obniżenia wynagrodzenia należnego pracownikowi za pełny miesięczny wymiar.",
+          "Kiedy dodatek 50%, a kiedy 100% za nadgodziny? 100% przysługuje za nadgodziny w nocy, w niedziele i święta niebędące dla pracownika dniem pracy oraz za przekroczenie normy średniotygodniowej (40 h). W pozostałe dni robocze — dodatek 50%.",
+          "Limit roczny nadgodzin (art. 151 § 3 KP): ustawowo maksymalnie 150 godzin rocznie (szczególne potrzeby pracodawcy). Regulamin/układ/umowa może ten limit podwyższyć — zgodnie ze stanowiskiem SN i PIP nawet do 416 godzin w roku (przy zachowaniu średnio 48 h/tydzień)."
         ]
       },
       {
@@ -1513,7 +1552,8 @@
         "body": "Pora nocna obejmuje 8 kolejnych godzin między godzinami 21:00 a 7:00. Konkretny 8-godzinny przedział (np. 22:00–6:00 lub 23:00–7:00) określa pracodawca w regulaminie pracy lub obwieszczeniu.",
         "bullets": [
           "Pracownik pracujący w nocy otrzymuje dodatek 20% stawki godzinowej z płacy minimalnej za każdą godzinę nocną.",
-          "Czas pracy pracownika „pracującego w nocy” wykonującego prace szczególnie niebezpieczne albo związane z dużym wysiłkiem nie może przekraczać 8 godzin na dobę."
+          "Czas pracy pracownika „pracującego w nocy” wykonującego prace szczególnie niebezpieczne albo związane z dużym wysiłkiem nie może przekraczać 8 godzin na dobę.",
+          "Jak wyliczyć dodatek za 1 godzinę pracy w nocy? Płaca minimalna ÷ liczba godzin pracy w danym miesiącu × 20%. Przykładowo przy 4 806 zł i miesiącu mającym 160 godzin: 4 806 ÷ 160 × 20% = 6,01 zł brutto za każdą godzinę nocną."
         ]
       },
       {
@@ -1637,7 +1677,9 @@
           "Bezwzględny zakaz zatrudniania w godzinach nadliczbowych oraz w porze nocnej.",
           "Zakaz delegowania poza stałe miejsce pracy oraz zatrudniania w systemie przerywanego czasu pracy — możliwe TYLKO za zgodą pracownicy.",
           "Praca przy monitorze ekranowym w ciąży: maksymalnie 8 godzin na dobę (maks. 50 min nieprzerwanej pracy + 10 min przerwy wliczanej do czasu pracy).",
-          "Maksymalna masa ręcznie podnoszonych przedmiotów przez kobietę w ciąży: 3 kg (praca stała) / 5 kg (praca dorywcza) — szczegóły w Lekcji 32."
+          "Maksymalna masa ręcznie podnoszonych przedmiotów przez kobietę w ciąży: 3 kg (praca stała) / 5 kg (praca dorywcza) — szczegóły w Lekcji 32.",
+          "Przeniesienie do innej pracy (art. 179 KP): jeśli stanowisko jest wzbronione w ciąży lub po orzeczeniu lekarza, pracodawca musi zmienić warunki/przenieść pracownicę (a gdy pensja spadnie — wypłacać dodatek wyrównawczy!). Jeśli przeniesienie jest niemożliwe — zwalnia ją ze świadczenia pracy z pełnym wynagrodzeniem.",
+          "Zwolnienie na badania lekarskie w ciąży (art. 185 § 2 KP): pracodawca musi udzielić płatnego zwolnienia na badania zalecone przez lekarza w związku z ciążą, jeżeli nie mogą się one odbyć poza godzinami pracy."
         ]
       },
       {
@@ -1746,7 +1788,8 @@
         "bullets": [
           "Przed przewidywaną datą porodu można wykorzystać nie więcej niż 6 tygodni urlopu macierzyńskiego.",
           "Matka może zrezygnować z pozostałej części urlopu dopiero po wykorzystaniu po porodzie co najmniej 14 tygodni — pod warunkiem przejęcia reszty przez ojca dziecka.",
-          "W razie porzucenia dziecka lub umieszczenia go w pieczy zastępczej matce przysługuje po porodzie co najmniej 8 tygodni urlopu macierzyńskiego."
+          "W razie porzucenia dziecka lub umieszczenia go w pieczy zastępczej matce przysługuje po porodzie co najmniej 8 tygodni urlopu macierzyńskiego.",
+          "Przerwanie macierzyńskiego przy hospitalizacji dziecka (art. 181 KP): po wykorzystaniu co najmniej 8 tygodni urlopu po porodzie, jeśli dziecko wymaga opieki szpitalnej, matka może przerwać urlop i wykorzystać jego pozostałą część po wyjściu dziecka ze szpitala."
         ]
       },
       {
@@ -1764,7 +1807,8 @@
         "bullets": [
           "Urlop ojcowski (art. 182³ KP): niezależny od urlopu matki, wynosi do 2 tygodni.",
           "Można go wykorzystać jednorazowo albo maksymalnie w 2 częściach (żadna nie krótsza niż tydzień).",
-          "Termin wykorzystania: do ukończenia przez dziecko 12. miesiąca życia (dawniej było 24 miesiące — znowelizowano w 2023 r.!)."
+          "Termin wykorzystania: do ukończenia przez dziecko 12. miesiąca życia (dawniej było 24 miesiące — znowelizowano w 2023 r.!).",
+          "Formalności urlopu ojcowskiego: wniosek (papierowy lub elektroniczny) składa się co najmniej 7 dni przed rozpoczęciem urlopu; pracodawca nie może go odrzucić! Zasiłek za urlop ojcowski wynosi 100% podstawy."
         ]
       }
     ],
@@ -1875,7 +1919,8 @@
           "Maksymalny wymiar: do 36 miesięcy (w tym 1 miesiąc nieprzenoszalny dla drugiego rodzica — jedno z rodziców może wziąć maks. 35 mies.).",
           "Okres korzystania: do zakończenia roku kalendarzowego, w którym dziecko kończy 6. rok życia.",
           "Podział: najwyżej w 5 częściach. Rodzice mogą korzystać z urlopu wychowawczego jednocześnie BEZ ograniczeń (pula 36 mies. pozostaje wspólna).",
-          "Rezygnacja z urlopu wychowawczego (art. 186³ KP): w każdym czasie za zgodą pracodawcy albo po uprzednim zawiadomieniu pracodawcy najpóźniej na 30 dni przed zamierzonym powrotem."
+          "Rezygnacja z urlopu wychowawczego (art. 186³ KP): w każdym czasie za zgodą pracodawcy albo po uprzednim zawiadomieniu pracodawcy najpóźniej na 30 dni przed zamierzonym powrotem.",
+          "Do kiedy można wykorzystać urlop wychowawczy i część nieprzenoszalna? Do końca roku kalendarzowego, w którym dziecko kończy 6 lat (niepełnosprawne — 18 lat). Z 36 miesięcy 1 miesiąc przysługuje wyłącznie drugiemu rodzicowi (nie można go przenieść!)."
         ]
       },
       {
@@ -1884,7 +1929,8 @@
         "bullets": [
           "Przerwy na karmienie piersią (art. 187 KP): wliczane do czasu pracy (płatne!). Pracownica pracująca >6 h/dobę ma prawo do dwóch półgodzinnych przerw (przy >1 dziecku — dwóch po 45 min). Praca 4–6 h → 1 przerwa 30 min. Praca <4 h → brak.",
           "Opieka nad dzieckiem (art. 188 KP): 2 dni albo 16 godzin w roku kalendarzowym, PŁATNE 100%, do ukończenia przez dziecko 14. roku życia.",
-          "Urlop opiekuńczy (art. 173¹ KP): 5 dni w roku kalendarzowym (BEZPŁATNY!) w celu zapewnienia osobistej opieki lub wsparcia członkowi rodziny lub osobie mieszkającej w tym samym gospodarstwie domowym z poważnych względów medycznych."
+          "Urlop opiekuńczy (art. 173¹ KP): 5 dni w roku kalendarzowym (BEZPŁATNY!) w celu zapewnienia osobistej opieki lub wsparcia członkowi rodziny lub osobie mieszkającej w tym samym gospodarstwie domowym z poważnych względów medycznych.",
+          "Zasiłek opiekuńczy z ZUS (80% pensji — nie mylić z 2 dniami z art. 188 KP!): przysługuje do 60 dni w roku na opiekę nad chorym dzieckiem do 14 lat (lub zdrowym do 8 lat np. przy zamknięciu przedszkola) oraz do 14 dni na innego chorego członka rodziny (w tym dziecko >14 lat)."
         ]
       }
     ],
@@ -2018,7 +2064,8 @@
           "Średnia szkoła zawodowa (technikum): 5 lat.",
           "Szkoła policealna: 6 lat.",
           "Szkoła wyższa (licencjat, inżynier, magister): 8 lat!",
-          "NOWOŚĆ 2026 (Dz.U. 2025 poz. 1423): od 1.01.2026 r. (sektor publiczny) i od 1.05.2026 r. (sektor prywatny) do stażu pracy wlicza się również umowy zlecenia, agencyjne, świadczenia usług oraz JDG (z opłaconymi składkami emerytalno-rentowymi — działa wstecz!). Umowa o dzieło nadal NIE wlicza się."
+          "NOWOŚĆ 2026 (Dz.U. 2025 poz. 1423): od 1.01.2026 r. (sektor publiczny) i od 1.05.2026 r. (sektor prywatny) do stażu pracy wlicza się również umowy zlecenia, agencyjne, świadczenia usług oraz JDG (z opłaconymi składkami emerytalno-rentowymi — działa wstecz!). Umowa o dzieło nadal NIE wlicza się.",
+          "Przykład liczenia stażu (2026): absolwent technikum (5 lat) + 2 lata oskładkowanego zlecenia (wliczane od 2026 r.) + 3 lata na etacie = razem 10 lat stażu → od tego momentu 26 dni urlopu rocznie zamiast 20! (Jeśli uczyłeś się i pracowałeś jednocześnie, wybiera się wariant korzystniejszy — art. 155 § 2 KP)."
         ]
       },
       {
@@ -2027,7 +2074,8 @@
         "bullets": [
           "Okresy obniżające wymiar urlopu (trwające co najmniej 1 miesiąc): urlop bezpłatny, służba wojskowa, tymczasowe aresztowanie, odbywanie kary pozbawienia wolności, nieusprawiedliwiona nieobecność (art. 155² KP).",
           "Choroba w trakcie urlopu (art. 166 KP): przerywa urlop! Pracodawca musi udzielić niewykorzystanej części w terminie późniejszym.",
-          "Zaokrąglanie i limit roczny (art. 155¹ § 2 i 155³ § 1 KP): niepełny dzień urlopu proporcjonalnego zaokrągla się w górę do pełnego dnia; łączny wymiar u kilku pracodawców w jednym roku nie może przekroczyć 20 lub 26 dni."
+          "Zaokrąglanie i limit roczny (art. 155¹ § 2 i 155³ § 1 KP): niepełny dzień urlopu proporcjonalnego zaokrągla się w górę do pełnego dnia; łączny wymiar u kilku pracodawców w jednym roku nie może przekroczyć 20 lub 26 dni.",
+          "Przykład urlopu proporcjonalnego: pracownik z pulą 20 dni podejmuje pracę od 1 sierpnia (zostaje 5 miesięcy roku): 5/12 × 20 dni = 8,33 → zaokrągla się w górę do 9 dni urlopu!"
         ]
       }
     ],
@@ -2156,7 +2204,8 @@
           "Wynagrodzenie urlopowe (art. 172 KP): za czas urlopu przysługuje wynagrodzenie, jakie pracownik by otrzymał, gdyby w tym czasie pracował.",
           "Zaległy urlop (art. 168 KP): należy go udzielić najpóźniej do 30 września następnego roku kalendarzowego (nie dotyczy urlopu na żądanie!).",
           "Urlop niewykorzystany np. z powodu urlopu macierzyńskiego czy choroby NIE przepada — udziela się go w terminie późniejszym.",
-          "Przedawnienie (art. 291 KP): pracownik nie traci prawa do urlopu, chyba że uległo przedawnieniu (3 lata od dnia wymagalności)."
+          "Przedawnienie (art. 291 KP): pracownik nie traci prawa do urlopu, chyba że uległo przedawnieniu (3 lata od dnia wymagalności).",
+          "Od kiedy liczy się 3 lata przedawnienia urlopu? Z reguły od dnia wymagalności, czyli dla urlopu zaległego najpóźniej od 30 września roku następnego (albo od dnia rozwiązania umowy — dla prawa do ekwiwalentu)."
         ]
       },
       {
@@ -2172,7 +2221,8 @@
         "body": "Ekwiwalent przysługuje WYŁĄCZNIE w przypadku rozwiązania lub wygaśnięcia stosunku pracy. W trakcie trwania zatrudnienia wypłata ekwiwalentu „zamiast urlopu” jest zabroniona!",
         "bullets": [
           "Sposób rozwiązania umowy (np. dyscyplinarka, porozumienie, wypowiedzenie) ani przyczyna rozwiązania NIE mają żadnego wpływu na prawo do ekwiwalentu ani na nabycie urlopu u kolejnego pracodawcy.",
-          "Wyjątek (art. 171 § 3 KP): pracodawca nie ma obowiązku wypłaty ekwiwalentu, gdy strony bezpośrednio po rozwiązaniu umowy zawierają kolejną umowę o pracę i postanawiają wykorzystać urlop w trakcie kolejnego zatrudnienia."
+          "Wyjątek (art. 171 § 3 KP): pracodawca nie ma obowiązku wypłaty ekwiwalentu, gdy strony bezpośrednio po rozwiązaniu umowy zawierają kolejną umowę o pracę i postanawiają wykorzystać urlop w trakcie kolejnego zatrudnienia.",
+          "Jak oblicza się ekwiwalent za urlop? (stałe miesięczne wynagrodzenie + średnia ze zmiennych składników) ÷ współczynnik urlopowy ustalany co roku (nie dziel przez 30 ani 21!) ÷ norma dobowa (8 h lub 7 h) × liczba godzin niewykorzystanego urlopu."
         ]
       }
     ],
@@ -2288,7 +2338,9 @@
         "bullets": [
           "2 dni: ślub pracownika, urodzenie się jego dziecka, zgon i pogrzeb małżonka, dziecka, ojca, matki, OJCZYMA lub MACOCHY.",
           "1 dzień: ŚLUB DZIECKA pracownika, zgon i pogrzeb siostry, brata, teściowej, teścia, babki, dziadka albo innej osoby pozostającej na utrzymaniu pracownika lub pod jego bezpośrednią opieką.",
-          "Honorowy dawca krwi (ustawa o publicznej służbie krwi): płatne 2 dni wolne — dzień oddania krwi/składników oraz dzień następny (w okresie obowiązywania przepisów z 2023 r.)."
+          "Honorowy dawca krwi (ustawa o publicznej służbie krwi): płatne 2 dni wolne — dzień oddania krwi/składników oraz dzień następny (w okresie obowiązywania przepisów z 2023 r.).",
+          "Związek czasowy i celowy: urlop okolicznościowy nie przechodzi na inny dowolny termin (nie sumuje się jak urlop wypoczynkowy!) — trzeba go wziąć w okresie bezpośrednio związanym z wydarzeniem.",
+          "Inne płatne i usprawiedliwione zwolnienia (rozp. z 15.05.1996 r.): wezwanie do sądu, prokuratury, policji lub na komisję wojskową (czas niezbędny — pracodawca wypłaca lub wydaje zaświadczenie do zwrotu utraconych zarobków z sądu), ślub/pogrzeb oraz obowiązkowe badania lekarskie."
         ]
       },
       {
@@ -2404,7 +2456,8 @@
         "body": "Młodociany może być zatrudniony w celu przygotowania zawodowego (nauka zawodu lub przyuczenie do określonej pracy) albo w innym celu — ale wtedy może wykonywać WYŁĄCZNIE prace lekkie (art. 200¹ KP).",
         "bullets": [
           "Umowa w celu przygotowania zawodowego NIE może być poprzedzona umową na okres próbny!",
-          "Prace lekkie nie mogą powodować zagrożenia dla życia, zdrowia i rozwoju psychofizycznego ani utrudniać nauki."
+          "Prace lekkie nie mogą powodować zagrożenia dla życia, zdrowia i rozwoju psychofizycznego ani utrudniać nauki.",
+          "Minimalne wynagrodzenie młodocianego (art. 204 KP + rozp. RM, zmienia się co kwartał wg przeciętnej pensji GUS): przyuczenie — min. 7% (od 12.2026: 652,19 zł brutto), I rok nauki zawodu — 8% (745,36 zł), II rok — 9% (838,53 zł), III rok — 10% (931,70 zł brutto)."
         ]
       },
       {
@@ -2562,7 +2615,8 @@
         "bullets": [
           "Dodatkowa przerwa: 15 minut na gimnastykę usprawniającą lub wypoczynek — jest WLICZANA do czasu pracy (płatna) i przysługuje każdemu stopniowi niepełnosprawności, niezależnie od przerwy 15 min z KP!",
           "Dodatkowy urlop wypoczynkowy: 10 dni roboczych w roku kalendarzowym — przysługuje wyłącznie osobom o stopniu ZNACZNYM lub UMIARKOWANYM (lekki nie ma!).",
-          "Kiedy nabywa się pierwszy dodatkowy urlop? Po przepracowaniu JEDNEGO ROKU po dniu zaliczenia do znacznego lub umiarkowanego stopnia niepełnosprawności."
+          "Kiedy nabywa się pierwszy dodatkowy urlop? Po przepracowaniu JEDNEGO ROKU po dniu zaliczenia do znacznego lub umiarkowanego stopnia niepełnosprawności.",
+          "Turnus rehabilitacyjny (art. 20 ustawy o rehabilitacji): osoba ze stopniem umiarkowanym lub znacznym ma prawo do płatnego zwolnienia na turnus (raz w roku) — do 21 dni roboczych, przy czym łączny wymiar urlopu dodatkowego (10 dni) i turnusu nie może przekroczyć 21 dni roboczych w roku."
         ]
       }
     ],
@@ -2663,7 +2717,8 @@
         "bullets": [
           "Zatrudnienie przez pracodawcę osoby bez potwierdzenia na piśmie w wymaganym terminie rodzaju zawartej umowy i jej warunków (art. 29 § 2 KP wymaga tego przed dopuszczeniem do pracy!).",
           "Niezgłoszenie osoby zatrudnionej lub wykonującej inną pracę zarobkową do ubezpieczenia społecznego (ZUS).",
-          "Podjęcie przez bezrobotnego zatrudnienia, innej pracy zarobkowej lub działalności bez powiadomienia o tym właściwego powiatowego urzędu pracy."
+          "Podjęcie przez bezrobotnego zatrudnienia, innej pracy zarobkowej lub działalności bez powiadomienia o tym właściwego powiatowego urzędu pracy.",
+          "Praktyka absolwencka a umowa o pracę: absolwent do 30. roku życia może odbywać praktykę absolwencką na podstawie pisemnej umowy (maks. 3 miesiące, odpłatną lub nieodpłatną; odpłatność maks. 2× płaca minimalna) — to nie jest nielegalne zatrudnienie!"
         ]
       },
       {
@@ -2680,7 +2735,8 @@
         "bullets": [
           "Brak pisemnego potwierdzenia umowy przed dopuszczeniem do pracy (art. 281 § 1 pkt 2 KP): grzywna sądowa 2 000 – 60 000 zł (od 8.07.2026 r.; wcześniej 1 000 – 30 000 zł).",
           "Zawieranie umowy cywilnoprawnej zamiast umowy o pracę (art. 281 § 1 pkt 1 KP): grzywna sądowa 2 000 – 60 000 zł (od 8.07.2026 r.; wcześniej 1 000 – 30 000 zł).",
-          "Brak zgłoszenia lub nieterminowe zgłoszenie do ZUS (art. 98 ust. 1 ustawy o systemie ubezpieczeń społecznych): kara grzywny do 5 000 zł oraz obowiązek zapłaty zaległych składek wraz z odsetkami."
+          "Brak zgłoszenia lub nieterminowe zgłoszenie do ZUS (art. 98 ust. 1 ustawy o systemie ubezpieczeń społecznych): kara grzywny do 5 000 zł oraz obowiązek zapłaty zaległych składek wraz z odsetkami.",
+          "Co sprawdza PIP podczas kontroli legalności zatrudnienia? Pisemne umowy o pracę lub potwierdzenia warunków, akta osobowe (A–E), ewidencję czasu pracy, listę płac / potwierdzenia przelewów, orzeczenia lekarskie, szkolenia BHP oraz potwierdzenia zgłoszeń ZUS ZUA."
         ]
       }
     ],
@@ -2785,7 +2841,11 @@
       {
         "title": "Sankcje za nielegalne powierzenie pracy cudzoziemcowi (2025)",
         "body": "Nielegalne powierzenie pracy cudzoziemcowi jest wykroczeniem opisanym w ustawie z dnia 20 marca 2025 r. zagrożonym surową karą grzywny — od 3 000 zł do 50 000 zł, przy czym sąd wymierza ją osobno za każdego nielegalnie zatrudnionego cudzoziemca!",
-        "bullets": []
+        "bullets": [
+          "Grzywna za nielegalne powierzenie pracy cudzoziemcowi (ustawa z 20.03.2025 r., Dz.U. 2025 poz. 621): od 3 000 zł do 50 000 zł za każdego nielegalnie zatrudnionego cudzoziemca!",
+          "Dodatkowe konsekwencje: możliwość zakazu ubiegania się o zezwolenia/oświadczenia przy ponownym naruszeniu, obowiązek pokrycia kosztów powrotu cudzoziemca oraz grzywna także dla cudzoziemca wykonującego nielegalnie pracę (od 1 000 zł).",
+          "Kto NIE potrzebuje zezwolenia na pracę w Polsce? M.in. obywatele UE, EOG i Szwajcarii, posiadacze zezwolenia na pobyt stały lub rezydenta długoterminowego UE, posiadacze ważnej Karty Polaka oraz studenci studiów stacjonarnych na polskich uczelniach."
+        ]
       }
     ],
     "numbers": [
@@ -2879,7 +2939,8 @@
           "APT zatrudnia pracownika tymczasowego wyłącznie na podstawie umowy o pracę na czas określony (albo umowy cywilnoprawnej).",
           "NIE stosuje się limitu 3 umów na czas określony z Kodeksu pracy — nie ma ograniczenia liczby umów na czas określony między agencją a pracownikiem!",
           "Przy umowie prawa cywilnego APT ma obowiązek wydać zaświadczenie potwierdzające okres wykonywania pracy tymczasowej na rzecz danego pracodawcy użytkownika.",
-          "Dane kontaktowe APT (adres, telefon, e-mail, dni i godziny kontaktu): agencja przekazuje je pracownikowi najpóźniej w ciągu 7 dni od zawarcia umowy o pracę."
+          "Dane kontaktowe APT (adres, telefon, e-mail, dni i godziny kontaktu): agencja przekazuje je pracownikowi najpóźniej w ciągu 7 dni od zawarcia umowy o pracę.",
+          "Równe traktowanie (art. 15 ustawy): pracownik tymczasowy nie może być traktowany mniej korzystnie w zakresie warunków pracy i płacy niż pracownicy zatrudnieni bezpośrednio u pracodawcy użytkownika na takim samym lub podobnym stanowisku!"
         ]
       },
       {
@@ -2888,7 +2949,8 @@
         "bullets": [
           "Limit ogólny: łącznie maksymalnie 18 miesięcy w okresie 36 kolejnych miesięcy na rzecz jednego pracodawcy użytkownika (niezależnie od tego, ile agencji kierowało pracownika!).",
           "Wyjątek (zastępstwo): w razie ciągłego zastępowania nieobecnego pracownika — maksymalnie 36 miesięcy.",
-          "Zakaz: pracownikowi tymczasowemu NIE wolno powierzać pracy szczególnie niebezpiecznej w rozumieniu przepisów KP (ani pracy na stanowisku, z którego w ostatnich 3 mies. zwolniono stałego pracownika z przyczyn niedotyczących pracowników)."
+          "Zakaz: pracownikowi tymczasowemu NIE wolno powierzać pracy szczególnie niebezpiecznej w rozumieniu przepisów KP (ani pracy na stanowisku, z którego w ostatnich 3 mies. zwolniono stałego pracownika z przyczyn niedotyczących pracowników).",
+          "Czego NIE może wykonywać pracownik tymczasowy (art. 8)? Prac szczególnie niebezpiecznych, pracy na stanowisku, z którego w ostatnich 3 mies. zwolniono pracownika z przyczyn niedotyczących pracownika, oraz pracy wymagającej uzbrojenia straży ochrony — ani zastępować strajkujących!"
         ]
       },
       {
@@ -3006,7 +3068,11 @@
       {
         "title": "Sankcja za prowadzenie agencji bez wpisu do KRAZ",
         "body": "Świadczenie usług pośrednictwa pracy lub pracy tymczasowej bez wymaganego wpisu do rejestru KRAZ jest zagrożone karą grzywny od 3 000 zł do aż 100 000 zł!",
-        "bullets": []
+        "bullets": [
+          "Grzywna za prowadzenie agencji zatrudnienia bez wpisu do rejestru KRAZ (od 2025 r.): od 3 000 zł do 100 000 zł!",
+          "Jak sprawdzić agencję przed podpisaniem umowy? Wyszukaj ją w bezpłatnym, oficjalnym rejestrze KRAZ na stronie stor.praca.gov.pl/portal/kraz (agencja musi posiadać lokal na terenie Polski).",
+          "Zakaz pobierania opłat od kandydata: agencja zatrudnienia NIE może żądać od osoby szukającej pracy żadnych opłat za rejestrację, rozmowę czy skierowanie (dozwolone są tylko udokumentowane koszty faktycznie poniesione przy pracy za granicą, np. tłumaczenia, wizy, badania)."
+        ]
       }
     ],
     "numbers": [
@@ -3111,7 +3177,8 @@
         "bullets": [
           "Minimalny rdzeń (art. 4 ust. 2 ustawy o delegowaniu): normy i wymiar czasu pracy oraz odpoczynku, wymiar urlopu wypoczynkowego, wynagrodzenie (z dodatkiem za nadgodziny), BHP, ochrona kobiet w ciąży/po porodzie i młodocianych, równe traktowanie i zakaz dyskryminacji.",
           "Osoba kontaktowa i dokumentacja: pracodawca wyznacza osobę upoważnioną do kontaktów z PIP i przechowuje dokumentację delegowania przez cały okres delegowania oraz 2 lata po jego zakończeniu (5 dni roboczych na udostępnienie).",
-          "Sankcje: brak wymaganego oświadczenia do PIP lub nieprzechowywanie dokumentacji podlega karze grzywny od 1 000 zł do 30 000 zł."
+          "Sankcje: brak wymaganego oświadczenia do PIP lub nieprzechowywanie dokumentacji podlega karze grzywny od 1 000 zł do 30 000 zł.",
+          "Zaświadczenie A1 z ZUS i karta EKUZ: przy delegowaniu pracownika do innego kraju UE pracodawca występuje do ZUS o druk A1 (potwierdza płacenie składek w Polsce — zasadniczo do 24 miesięcy), a pracownik powinien mieć kartę EKUZ na wypadek nagłej choroby za granicą."
         ]
       }
     ],
@@ -3201,7 +3268,9 @@
           "1. Kara upomnienia — za nieprzestrzeganie organizacji i porządku, BHP, ppoż. lub sposobu potwierdzania obecności.",
           "2. Kara nagany — za te same przewinienia (wyższa ranga moralna).",
           "3. Kara pieniężna — WYŁĄCZNIE za ciężkie przewinienia: nieprzestrzeganie przepisów BHP lub ppoż., opuszczenie pracy bez usprawiedliwienia, stawienie się w pracy w stanie nietrzeźwości albo po użyciu alkoholu/środka podobnie działającego lub spożywanie ich w czasie pracy!",
-          "Pracownik młodociany RÓWNIEŻ może otrzymać karę porządkową za naruszenie porządku i dyscypliny pracy!"
+          "Pracownik młodociany RÓWNIEŻ może otrzymać karę porządkową za naruszenie porządku i dyscypliny pracy!",
+          "Maksymalna wysokość kary pieniężnej (art. 108 § 3 KP): za jedno przekroczenie lub jeden dzień nieusprawiedliwionej nieobecności — maksymalnie jednodniowe wynagrodzenie pracownika; łącznie w miesiącu nie może przekroczyć 1/10 wynagrodzenia netto (po potrąceniach z art. 87 § 1 pkt 1–3).",
+          "Na co idą wpływy z kar pieniężnych (art. 108 § 4 KP)? Pracodawca NIE może ich zatrzymać jako zysku — musi przeznaczyć je wyłącznie na poprawę warunków BHP w zakładzie pracy!"
         ]
       },
       {
@@ -3341,7 +3410,8 @@
         "bullets": [
           "Ogólny termin przedawnienia roszczeń ze stosunku pracy (art. 291 § 1 KP): 3 lata!",
           "Od kiedy biegnie przedawnienie? Od dnia, w którym roszczenie stało się wymagalne (np. dla niezapłaconej pensji — od dnia następnego po terminie wypłaty).",
-          "Postępowanie przed sądem pracy w sprawach z powództwa pracownika jest co do zasady zwolnione z opłat sądowych (przy wartości przedmiotu sporu do 50 000 zł — brak opłaty stosunkowej)."
+          "Postępowanie przed sądem pracy w sprawach z powództwa pracownika jest co do zasady zwolnione z opłat sądowych (przy wartości przedmiotu sporu do 50 000 zł — brak opłaty stosunkowej).",
+          "Opłaty i wybór sądu (art. 461 KPC): w sprawach z powództwa pracownika do 50 000 zł wartości sporu NIE pobiera się opłaty stosunkowej (powyżej 50 000 zł: 5% od całej kwoty). Pracownik może wybrać sąd według siedziby firmy, miejsca wykonywania pracy albo miejsca powstania stosunku pracy."
         ]
       }
     ],
@@ -3458,7 +3528,8 @@
           "Zasada prewencji: przede wszystkim ELIMINACJA zagrożeń ze środowiska pracy (zapobieganie u źródła!).",
           "Maszyny i urządzenia techniczne (art. 215–217 KP): muszą zapewniać bezpieczne warunki pracy, uwzględniać zasady ergonomii i spełniać wymogi oceny zgodności UE (znak CE). Wyposażanie stanowisk w maszyny bez oceny zgodności jest niedopuszczalne!",
           "Instrukcje BHP: pracodawca musi udostępnić pracownikom do stałego korzystania instrukcję BHP dotyczącą maszyny/urządzenia. Zdejmowanie osłony zabezpieczającej części ruchome podczas pracy maszyny jest ZABRONIONE (nigdy!).",
-          "Pracodawca zatrudniający osoby niepełnosprawne musi dostosować stanowiska pracy, urządzenia i dojścia do ich potrzeb."
+          "Pracodawca zatrudniający osoby niepełnosprawne musi dostosować stanowiska pracy, urządzenia i dojścia do ich potrzeb.",
+          "5 kroków oceny ryzyka zawodowego: (1) zebranie informacji o stanowisku, (2) identyfikacja zagrożeń, (3) oszacowanie ryzyka (prawdopodobieństwo × skutki), (4) określenie środków profilaktycznych, (5) udokumentowanie oceny i zapoznanie z nią pracowników za potwierdzeniem."
         ]
       }
     ],
@@ -3575,7 +3646,8 @@
           "Badania WSTĘPNE: przeprowadza się PRZED dopuszczeniem do pracy! Wyjątek (zwolnienie z wstępnych): ponowne zatrudnienie u tego samego pracodawcy na to samo stanowisko (lub o takich samych warunkach pracy) w ciągu 30 dni po rozwiązaniu/wygaśnięciu poprzedniej umowy.",
           "Badania OKRESOWE: podlegają im WSZYSCY pracownicy (w terminach wskazanych przez lekarza).",
           "Badania KONTROLNE: obowiązkowe po niezdolności do pracy wskutek choroby trwającej dłużej niż 30 dni (co najmniej 31 dni!).",
-          "Badania po rozwiązaniu stosunku pracy (art. 229 § 5 KP): przy narażeniu na substancje/czynniki rakotwórcze lub pyły zwłókniające pracodawca musi je zapewnić — jeżeli zainteresowana osoba zgłosi wniosek!"
+          "Badania po rozwiązaniu stosunku pracy (art. 229 § 5 KP): przy narażeniu na substancje/czynniki rakotwórcze lub pyły zwłókniające pracodawca musi je zapewnić — jeżeli zainteresowana osoba zgłosi wniosek!",
+          "Trzy rodzaje badań w jednym zdaniu: WSTĘPNE (przed startem pracy lub zmianą stanowiska na bardziej uciążliwe), OKRESOWE (w trakcie pracy — co 1 do 5 lat wg rodzaju zagrożeń), KONTROLNE (po niezdolności do pracy spowodowanej chorobą trwającej dłużej niż 30 dni). Badania okresowe i kontrolne odbywają się w miarę możliwości w godzinach pracy, zawsze na koszt firmy."
         ]
       },
       {
@@ -3717,7 +3789,11 @@
       {
         "title": "Posiłki i napoje profilaktyczne (art. 232 KP)",
         "body": "Pracodawca ma obowiązek zapewnić nieodpłatnie odpowiednie posiłki i napoje pracownikom zatrudnionym w warunkach szczególnie uciążliwych — m.in. przy ciężkim wysiłku fizycznym, pracy w zimnie (<10°C zimą), pod ziemią, a także przy usuwaniu skutków klęsk żywiołowych i innych zdarzeń losowych! Napoje przysługują m.in. powyżej 25°C na otwartej przestrzeni i 28°C w pomieszczeniach.",
-        "bullets": []
+        "bullets": [
+          "Posiłki profilaktyczne (nieodpłatnie, min. 1 000 kcal, 50–55% węglowodanów): przysługują przy pracach o wydatku energetycznym powyżej 2 000 kcal (mężczyźni) / 1 100 kcal (kobiety) w ciągu zmiany, przy pracach w okresie zimowym (1.11–31.03) na otwartej przestrzeni (>1 500 kcal / >1 000 kcal), pod ziemią oraz w niskich temperaturach (<10°C w pomieszczeniach).",
+          "Napoje profilaktyczne: przysługują m.in. w gorącym mikroklimacie (powyżej 25°C na otwartej przestrzeni, powyżej 28°C w pomieszczeniu zamkniętym), przy pracach w zimnie (<10°C — gorące napoje!) oraz przy dużym wysiłku fizycznym (wydatek >1 500 / >1 000 kcal).",
+          "Brak ekwiwalentu pieniężnego: pracownikowi NIE przysługuje ekwiwalent pieniężny zamiast posiłków i napojów profilaktycznych — pracodawca ma obowiązek wydawać je w naturze (lub zapewnić bony/kupony/produkty do przygotowania, jeśli nie może wydać ciepłego posiłku)."
+        ]
       }
     ],
     "numbers": [
@@ -3843,7 +3919,9 @@
         "bullets": [
           "Oświetlenie dzienne: co do zasady wymagane w pomieszczeniach stałej pracy — wyjątek tylko gdy jest niemożliwe/niewskazane ze względu na technologię produkcji i pracodawca uzyskał zgodę właściwego państwowego wojewódzkiego inspektora sanitarnego!",
           "Monitor ekranowy (Dz.U. 2023 poz. 2367): przy pracy ≥ połowy dobowego wymiaru czasu pracy przysługuje co najmniej 5-minutowa płatna przerwa po każdej godzinie pracy przy monitorze (nie dotyczy kobiet w ciąży, które mają 10 min po 50 min!). Nie można jej kumulować!",
-          "Praca zdalna (art. 67³¹ § 4 KP): NIE może obejmować m.in. prac szczególnie niebezpiecznych, powodujących przekroczenie norm hałasu/czynników fizycznych, oraz prac związanych ze stosowaniem szkodliwych czynników biologicznych (czy chemicznych/rakotwórczych)!"
+          "Praca zdalna (art. 67³¹ § 4 KP): NIE może obejmować m.in. prac szczególnie niebezpiecznych, powodujących przekroczenie norm hałasu/czynników fizycznych, oraz prac związanych ze stosowaniem szkodliwych czynników biologicznych (czy chemicznych/rakotwórczych)!",
+          "Nowe wymogi stanowiska z monitorem (Dz.U. 2023 poz. 2367, obowiązują w pełni od 17.05.2024 r.): jeśli pracownik używa laptopa przez ≥4 h dziennie, stanowisko musi mieć podstawkę (lub osobny monitor) oraz zewnętrzną klawiaturę i mysz! Na życzenie pracownika przysługuje też podnóżek i uchwyt na dokumenty.",
+          "Okulary i szkła kontaktowe: jeśli lekarz medycyny pracy zaleci korekcję przy pracy przed monitorem (≥4 h dziennie), pracodawca ma obowiązek zrefundować zakup okularów LUB szkieł kontaktowych (kwotę i częstotliwość określa regulamin firmy)."
         ]
       }
     ],
@@ -4001,7 +4079,9 @@
           "Kobieta w ciąży: maks. 3 kg (praca stała) / 5 kg (praca dorywcza)!",
           "Kobieta (niebędąca w ciąży i niekarmiąca): maks. 12 kg (praca stała) / 20 kg (praca dorywcza).",
           "Kobieta karmiąca piersią: maks. 6 kg (praca stała) / 10 kg (praca dorywcza).",
-          "Pracownicy młodociani (16–18 lat, zakaz prac wyłącznie załadunkowych): chłopcy do 40% normy mężczyzn (12 kg stała / 20 kg dorywcza); dziewczęta do 60% normy kobiet (ok. 7,2–8 kg stała / 12 kg dorywcza)."
+          "Pracownicy młodociani (16–18 lat, zakaz prac wyłącznie załadunkowych): chłopcy do 40% normy mężczyzn (12 kg stała / 20 kg dorywcza); dziewczęta do 60% normy kobiet (ok. 7,2–8 kg stała / 12 kg dorywcza).",
+          "Definicja pracy dorywczej (do limitów kg): praca wykonywana maksymalnie 4 razy na godzinę, jeżeli łączny czas jej wykonywania nie przekracza 4 godzin na dobę. Częściej lub dłużej = praca stała (niższy limit kg!).",
+          "Przenoszenie przedmiotów pod górę (schody, pochylnia >30° i wys. >5 m): mężczyźni maks. 20 kg (stała) / 30 kg (dorywcza); kobiety maks. 8 kg (stała) / 15 kg (dorywcza)."
         ]
       }
     ],
@@ -4132,7 +4212,8 @@
           "Porażenie prądem — PIERWSZA CZYNNOŚĆ: odłączyć źródło prądu (wyłączyć napięcie) albo przerwać kontakt / odizolować poszkodowanego spod działania prądu!",
           "Gaszenie urządzeń elektrycznych pod wysokim napięciem (>1 000 V): gaśnice PROSZKOWE lub ŚNIEGOWE (CO₂).",
           "Pożar oleju (kuchnia / tłuszcze): NIGDY nie wolno zalewać ognia wodą (wywołuje gwałtowny wyrzut płonącego oleju!).",
-          "Zastawianie wyjść ewakuacyjnych jest naruszeniem przepisów o ochronie przeciwpożarowej!"
+          "Zastawianie wyjść ewakuacyjnych jest naruszeniem przepisów o ochronie przeciwpożarowej!",
+          "Grupy pożarów (ważne przy doborze gaśnicy!): A — ciała stałe (drewno, papier), B — ciecze łatwopalne (benzyna, farby), C — gazy (propan, metan), D — metale palne (magnez, sód), F — oleje i tłuszcze jadalne (kuchnie!)."
         ]
       },
       {
@@ -4143,7 +4224,8 @@
           "Rany cięte i krwawienie z tętnicy/żyły: opatrunek uciskowy w miejscu krwawienia.",
           "Ciało obce w ranie (np. nóż): NIE wolno wyciągać przedmiotu (grozi masywnym krwotokiem!).",
           "Złamanie uda: transport wyłącznie w pozycji leżącej (unieruchomienie).",
-          "Zatrucie gazami: wyniesienie poszkodowanego z rejonu zagrożenia, wezwanie lekarza, a przy zatrzymaniu oddechu — RKO (sztuczne oddychanie i uciski klatki piersiowej)."
+          "Zatrucie gazami: wyniesienie poszkodowanego z rejonu zagrożenia, wezwanie lekarza, a przy zatrzymaniu oddechu — RKO (sztuczne oddychanie i uciski klatki piersiowej).",
+          "Podstawowy schemat pierwszej pomocy (RKO dorosłych): sprawdź bezpieczeństwo i przytomność → wezwij pomoc (112 lub 999) → oceń oddech (maks. 10 sek.) → wykonuj 30 uciśnięć klatki piersiowej (tempo 100–120/min, głębokość 5–6 cm) na przemian z 2 oddechami ratowniczymi; użyj AED jak tylko dotrze!"
         ]
       }
     ],
@@ -4270,7 +4352,11 @@
       {
         "title": "Podejrzenie choroby zawodowej (art. 235 KP)",
         "body": "Pracodawca ma obowiązek niezwłocznie zgłosić każdy przypadek podejrzenia choroby zawodowej DWÓM organom jednocześnie: właściwemu Państwowemu Inspektorowi Sanitarnemu (PIS / Sanepid) ORAZ właściwemu Okręgowemu Inspektorowi Pracy (OIP / PIP).",
-        "bullets": []
+        "bullets": [
+          "Zgłoszenie podejrzenia choroby zawodowej (art. 235 KP): pracodawca musi niezwłocznie zgłosić każde podejrzenie choroby zawodowej właściwemu Państwowemu Inspektorowi Sanitarnemu (PIS/Sanepid) ORAZ Okręgowemu Inspektorowi Pracy (OIP/PIP)!",
+          "Główne świadczenia z ubezpieczenia wypadkowego (ZUS): zasiłek chorobowy 100% podstawy od 1. dnia, świadczenie rehabilitacyjne 100%, jednorazowe odszkodowanie za stały/długotrwały uszczerbek na zdrowiu oraz renta z tytułu niezdolności do pracy.",
+          "Wypadek w drodze do lub z pracy (różnica!): droga musi być najkrótsza lub najbardziej dogodna i nieprzerwana. Daje 100% zasiłku chorobowego (zamiast 80%), ale NIE daje jednorazowego odszkodowania z ZUS."
+        ]
       }
     ],
     "numbers": [
@@ -4384,7 +4470,8 @@
           "Zwolnienie z etatu i natychmiastowe zatrudnienie na zlecenie/B2B na tych samych obowiązkach.",
           "Sztywny grafik, lista obecności, wnioski o „urlop” i wydawanie poleceń przez przełożonego.",
           "Brak możliwości wysłania zastępstwa przez zleceniobiorcę/przedsiębiorcę.",
-          "Uczniowie i studenci do 26. roku życia na umowie zlecenia: zwolnieni ze składek ZUS (tzw. ulga studencka — uwaga: takie nieoskładkowane zlecenie NIE wlicza się do nowego stażu pracy 2026!)."
+          "Uczniowie i studenci do 26. roku życia na umowie zlecenia: zwolnieni ze składek ZUS (tzw. ulga studencka — uwaga: takie nieoskładkowane zlecenie NIE wlicza się do nowego stażu pracy 2026!).",
+          "Częsta niespodzianka dla uczniów i studentów (<26 lat): na umowie ZLECENIA uczeń lub student do 26 lat ma 0 zł ZUS i 0 zł PIT (kwota brutto = netto!). Na UMOWIE O PRACĘ składki ZUS są obowiązkowe niezależnie od wieku i statusu studenta (tylko PIT wynosi 0 zł dzięki uldze dla młodych)!"
         ]
       }
     ],
@@ -4582,7 +4669,8 @@
           "Dyskryminacja bezpośrednia: mniej korzystne traktowanie konkretnego pracownika z powodu jednej z chronionych cech (wystarczy jednorazowe zdarzenie!).",
           "Dyskryminacja pośrednia: pozornie neutralna zasada/kryterium, które w praktyce stawia określoną grupę w gorszej sytuacji.",
           "Molestowanie: niepożądane zachowanie naruszające godność i tworzące wrogą, poniżającą lub uwłaczającą atmosferę.",
-          "Odszkodowanie za dyskryminację (art. 18³d KP): nie niższe niż minimalne wynagrodzenie za pracę (4 806 zł brutto w 2026 r.)!"
+          "Odszkodowanie za dyskryminację (art. 18³d KP): nie niższe niż minimalne wynagrodzenie za pracę (4 806 zł brutto w 2026 r.)!",
+          "Odwrócony ciężar dowodu przy dyskryminacji: pracownik musi jedynie uprawdopodobnić nierówne traktowanie (np. różnicę w płacy bez powodu), a to pracodawca musi udowodnić przed sądem, że kierował się obiektywnymi, niedyskryminacyjnymi kryteriami."
         ]
       },
       {
@@ -4592,7 +4680,8 @@
           "Pracodawca ma bezwzględny obowiązek przeciwdziałać mobbingowi (art. 94³ § 1 KP).",
           "NOWOŚĆ od 5 listopada 2026 r. (Dz.U. 2026 poz. 1046): zadośćuczynienie za mobbing nie może być niższe niż 6-krotność minimalnego wynagrodzenia za pracę (28 836 zł w XI–XII 2026 r.!) — ZNIESIONO wymóg udowodnienia rozstroju zdrowia!",
           "Pracownik może dochodzić również odszkodowania niezależnie od tego, czy rozwiązał umowę o pracę.",
-          "Za mobbing NIE uznaje się uzasadnionej i kulturalnej krytyki pracy czy rozliczania z powierzonych zadań."
+          "Za mobbing NIE uznaje się uzasadnionej i kulturalnej krytyki pracy czy rozliczania z powierzonych zadań.",
+          "Gdzie szukać pomocy przy mobbingu lub dyskryminacji? Wewnętrzna procedura antymobbingowa firmy, związki zawodowe, Państwowa Inspekcja Pracy (PIP), Rzecznik Praw Obywatelskich (RPO) oraz bezpośrednio sąd pracy."
         ]
       },
       {
@@ -4779,7 +4868,8 @@
         "body": "Sygnalista to osoba fizyczna zgłaszająca naruszenie prawa w kontekście związanym z pracą (np. korupcję, zamówienia publiczne, bezpieczeństwo, ochronę środowiska, AML, prawa konsumenta). Ustawa chroni sygnalistę przed działaniami odwetowymi — takimi jak zwolnienie, degradacja czy pozbawienie premii.",
         "bullets": [
           "Próg obowiązku procedury wewnętrznej: co najmniej 50 osób wykonujących pracę zarobkową (stan na 1 stycznia lub 1 lipca — wlicza się także zlecenia i B2B!).",
-          "Wyjątki bez progu 50 osób: m.in. branża finansowa, przeciwdziałanie praniu pieniędzy (AML), bezpieczeństwo transportu i podmioty publiczne (poza małymi gminami <10 tys. mieszk.)."
+          "Wyjątki bez progu 50 osób: m.in. branża finansowa, przeciwdziałanie praniu pieniędzy (AML), bezpieczeństwo transportu i podmioty publiczne (poza małymi gminami <10 tys. mieszk.).",
+          "Terminy rozpatrywania zgłoszeń sygnalisty (ustawa z 14.06.2024 r.): 7 dni na potwierdzenie przyjęcia zgłoszenia oraz 3 miesiące na przekazanie sygnaliście informacji zwrotnej o podjętych działaniach następczych."
         ]
       },
       {
@@ -4799,7 +4889,8 @@
         "body": "W Lekcji 9 poznaliśmy mienie powierzone (odpowiedzialność pełna). Tu poznajesz zasadę ogólną — gdy pracownik ze swojej winy zniszczy zwykły sprzęt firmy w toku pracy:",
         "bullets": [
           "Wina NIEUMYŚLNA (art. 119 KP — zagapienie, niedbalstwo): pracownik odpowiada za rzeczywistą stratę, ale MAKSYMALNIE do kwoty 3-miesięcznego wynagrodzenia z dnia wyrządzenia szkody!",
-          "Wina UMYŚLNA (art. 122 KP — celowe zniszczenie): pracownik odpowiada w PEŁNEJ wysokości (bez żadnego limitu!)."
+          "Wina UMYŚLNA (art. 122 KP — celowe zniszczenie): pracownik odpowiada w PEŁNEJ wysokości (bez żadnego limitu!).",
+          "Wspólna odpowiedzialność materialna (art. 125 KP): kilku pracowników (np. w sklepie lub magazynie) może wspólnie odpowiadać za powierzone mienie wyłącznie na podstawie PISEMNEJ umowy określającej udział każdego z nich."
         ]
       }
     ],
@@ -4998,7 +5089,11 @@
       {
         "title": "Ograniczenie handlu w niedziele i święta",
         "body": "Ustawa z 10 stycznia 2018 r. wprowadza zasadniczy zakaz handlu w niedziele i święta — z wyjątkami m.in. dla stacji paliw, aptek, kwiaciarni, piekarni/cukierni/lodziarni, punktów pocztowych (jeśli >40% przychodu to usługi pocztowe), placówek na dworcach/lotniskach, handlu prowadzonego osobiście przez właściciela oraz 8 wyznaczonych niedziel handlowych w roku (m.in. 3 niedziele przed Bożym Narodzeniem!).",
-        "bullets": []
+        "bullets": [
+          "8 niedziel handlowych w roku (stan 2025–2026): ostatnia niedziela stycznia, kwietnia, czerwca i sierpnia, niedziela bezpośrednio przed Wielkanocą oraz 3 kolejne niedziele poprzedzające Boże Narodzenie (ustanowione w zamian za wolną od pracy Wigilię 24 grudnia od 2025 r.).",
+          "Ochrona pracownika handlu w grudniu: pracodawca może zaplanować danego pracownika do pracy maksymalnie w 2 z 3 grudniowych niedziel handlowych!",
+          "Wyjątki od zakazu handlu w niedziele: apteki, stacje paliw, piekarnie/cukiernie/lodziarnie, kwiaciarnie, sklepy na dworcach/lotniskach, placówki pocztowe (>40% przychodu z usług pocztowych) oraz małe sklepy, w których za ladą stoi wyłącznie właściciel (i nieodpłatnie pomagający członkowie najbliższej rodziny)."
+        ]
       },
       {
         "title": "Strategia na 3 etapy konkursu PIP „Poznaj swoje prawa w pracy”",
