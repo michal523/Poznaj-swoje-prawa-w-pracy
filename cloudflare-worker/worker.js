@@ -40,8 +40,8 @@ const JSON_SYSTEM_PROMPT = [
 const MAX_MESSAGES = 14;
 const MAX_SINGLE_MSG_CHARS = 2500;
 const MAX_TOTAL_CHARS = 9000;
-const MAX_TOKENS_CHAT = 1400;
-const MAX_TOKENS_JSON = 2500;
+const MAX_TOKENS_CHAT = 6144;
+const MAX_TOKENS_JSON = 6144;
 
 // Awaryjna pamięć podręczna tylko wtedy, gdy KV nie zostało jeszcze podpięte.
 const memoryStore = new Map();
@@ -205,6 +205,31 @@ function validateAndSanitizeMessages(rawMessages) {
   return { messages: filtered };
 }
 
+async function fetchOpenRouterModel({ apiKey, model, messages, stream, maxTokens, temperature, referer, includeReasoning }) {
+  const payload = {
+    model,
+    messages,
+    stream,
+    max_tokens: maxTokens,
+    temperature
+  };
+  if (includeReasoning) {
+    // Modele wnioskujące (GLM 5.3, Nemotron Ultra) współdzielą limit max_tokens z „myśleniem”.
+    // effort:'medium' przy 6144 tokenach łączy głębszą analizę wyjątków z pełną odpowiedzią po polsku.
+    payload.reasoning = { effort: 'medium' };
+  }
+  return fetch('https://openrouter.ai/api/v1/chat/completions', {
+    method: 'POST',
+    headers: {
+      'Authorization': `Bearer ${apiKey}`,
+      'Content-Type': 'application/json',
+      'HTTP-Referer': referer,
+      'X-Title': 'Atlas Prawa Pracy'
+    },
+    body: JSON.stringify(payload)
+  });
+}
+
 async function callOpenRouterQueue({ apiKey, models, messages, stream, maxTokens, temperature, referer }) {
   let lastStatus = 503;
   let sawRateLimit = false;
@@ -214,22 +239,17 @@ async function callOpenRouterQueue({ apiKey, models, messages, stream, maxTokens
     if (!isAllowedFreeModel(model)) continue;
 
     try {
-      const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${apiKey}`,
-          'Content-Type': 'application/json',
-          'HTTP-Referer': referer,
-          'X-Title': 'Atlas Prawa Pracy'
-        },
-        body: JSON.stringify({
-          model,
-          messages,
-          stream,
-          max_tokens: maxTokens,
-          temperature
-        })
+      let response = await fetchOpenRouterModel({
+        apiKey, model, messages, stream, maxTokens, temperature, referer, includeReasoning: true
       });
+
+      // Jeśli dany dostawca modelu nie akceptuje parametru `reasoning`, ponów bez niego.
+      if (response.status === 400) {
+        try { await response.body?.cancel(); } catch { /* ignoruj */ }
+        response = await fetchOpenRouterModel({
+          apiKey, model, messages, stream, maxTokens, temperature, referer, includeReasoning: false
+        });
+      }
 
       if (response.ok) {
         return { ok: true, response, model };
@@ -241,21 +261,13 @@ async function callOpenRouterQueue({ apiKey, models, messages, stream, maxTokens
       }
 
       // Przejdź do kolejnego darmowego modelu przy chwilowym przeciążeniu / limicie / niedostępnym slug'u.
-      if ([404, 408, 429, 500, 502, 503, 504].includes(response.status)) {
-        try {
-          await response.body?.cancel();
-        } catch {
-          // ignoruj
-        }
+      if ([400, 404, 408, 429, 500, 502, 503, 504].includes(response.status)) {
+        try { await response.body?.cancel(); } catch { /* ignoruj */ }
         continue;
       }
 
       // Inne błędy (np. 401/403 zły klucz po stronie właściciela) — nie próbuj dalej.
-      try {
-        await response.body?.cancel();
-      } catch {
-        // ignoruj
-      }
+      try { await response.body?.cancel(); } catch { /* ignoruj */ }
       return { ok: false, status: response.status, sawRateLimit: false };
     } catch {
       lastStatus = 502;

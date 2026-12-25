@@ -340,7 +340,7 @@ export async function streamChatReply({
           messages: buildProxyMessages(historyTurns, userMessage),
           stream: true,
           mode: 'chat',
-          maxTokens: 1400
+          maxTokens: 6144
         }),
         signal
       });
@@ -367,6 +367,34 @@ export async function streamChatReply({
     const decoder = new TextDecoder('utf-8');
     let pending = '';
     let fullText = '';
+    let sawReasoningOnly = false;
+    let streamError = null;
+    let finishReason = '';
+
+    const processLine = (line) => {
+      if (!line.startsWith('data:')) return;
+      const payload = line.slice(5).trim();
+      if (!payload || payload === '[DONE]') return;
+      let obj = null;
+      try {
+        obj = JSON.parse(payload);
+      } catch {
+        return;
+      }
+      if (obj?.error) {
+        streamError = obj.error;
+        return;
+      }
+      const choice = obj?.choices?.[0];
+      if (choice?.finish_reason) finishReason = String(choice.finish_reason);
+      const delta = choice?.delta?.content || choice?.message?.content || choice?.text || '';
+      if (delta) {
+        fullText += delta;
+        if (onChunk) onChunk(fullText);
+      } else if (choice?.delta?.reasoning || choice?.delta?.reasoning_content || choice?.delta?.reasoning_details) {
+        sawReasoningOnly = true;
+      }
+    };
 
     while (true) {
       const { value, done } = await reader.read();
@@ -375,19 +403,33 @@ export async function streamChatReply({
       const lines = pending.split(/\r?\n/);
       pending = lines.pop() || '';
       for (const line of lines) {
-        if (!line.startsWith('data:')) continue;
-        const payload = line.slice(5).trim();
-        if (!payload || payload === '[DONE]') continue;
-        const delta = extractSseDelta('OPENROUTER', payload);
-        if (delta) {
-          fullText += delta;
-          if (onChunk) onChunk(fullText);
-        }
+        processLine(line);
       }
+    }
+    if (pending.trim()) {
+      processLine(pending);
+    }
+
+    if (streamError && !fullText.trim()) {
+      const errCode = Number(streamError.code) || null;
+      const errMsg = String(streamError.message || 'Błąd strumienia OpenRouter.');
+      if (errCode === 429) {
+        throw new AiClientError(
+          'Wybrany darmowy model jest chwilowo przeciążony (429). Spróbuj ponownie za moment.',
+          'GLOBAL_LIMIT'
+        );
+      }
+      throw new AiClientError(formatAiError(new Error(errMsg), errCode), errCode);
     }
 
     if (!fullText.trim()) {
-      throw new AiClientError('Darmowy model AI zwrócił pustą odpowiedź. Spróbuj ponownie.');
+      const modelNote = hdrQuota?.lastModel ? ` (${hdrQuota.lastModel})` : '';
+      if (sawReasoningOnly || finishReason === 'length') {
+        throw new AiClientError(
+          `Model${modelNote} wykorzystał cały limit tokenów na myślenie i nie zdążył napisać odpowiedzi. Spróbuj zadać pytanie krócej lub ponów za chwilę.`
+        );
+      }
+      throw new AiClientError(`Darmowy model AI${modelNote} zwrócił pustą odpowiedź. Spróbuj ponownie.`);
     }
     return fullText;
   }
