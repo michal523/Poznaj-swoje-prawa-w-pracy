@@ -137,7 +137,10 @@ export function createCourseView({ store, onStartLessonQuiz }) {
     );
 
     const modulesSection = h('section', null);
-    const listSection = h('section', null);
+    const searchResultsSection = h('section', null);
+
+    // Track expanded chapters in a Set so users can expand one or more chapters inline.
+    if (!state.expandedCategories) state.expandedCategories = new Set();
 
     const visibleCategories = ALL_CATEGORIES.filter((c) => {
       if (state.filter === 'official') return !c.isExtended;
@@ -145,190 +148,202 @@ export function createCourseView({ store, onStartLessonQuiz }) {
       return true;
     });
 
-    modulesSection.appendChild(
-      h(
-        'div',
-        { className: 'section-heading' },
-        h('h3', null, `Moduły tematyczne (${visibleCategories.length})`),
-        state.selectedCategoryId
-          ? h(
-              'button',
-              {
-                type: 'button',
-                className: 'btn btn-ghost btn-sm',
-                onClick: () => {
-                  state.selectedCategoryId = null;
-                  render();
-                }
-              },
-              'Pokaż wszystkie moduły'
-            )
-          : null
-      )
-    );
+    const buildLessonRow = (l) => {
+      const cat = categoryById(l.categoryId);
+      const pastel = pastelForCategory(l.categoryId, isDark);
+      const lp = store.getLessonProgress(l.id);
+      const qCount = l.isExtended ? l.extraQuestions.length : l.questionIds.length;
+      const bestPct = lp && lp.totalQuestions > 0 ? Math.round((lp.bestScore / lp.totalQuestions) * 100) : null;
 
-    modulesSection.appendChild(
-      h(
+      return h(
         'div',
-        { className: 'category-grid course-modules-grid' },
-        ...visibleCategories.map((cat) => {
-          const catLessons = lessons.filter((l) => l.categoryId === cat.id);
-          const done = catLessons.filter((l) => store.getLessonProgress(l.id)?.completed).length;
-          const totalQ = catLessons.reduce(
-            (sum, l) => sum + (l.isExtended ? l.extraQuestions.length : l.questionIds.length),
-            0
-          );
-          const pct = catLessons.length ? Math.round((done / catLessons.length) * 100) : 0;
-          const pastel = pastelForCategory(cat.id, isDark);
-          const isSelected = state.selectedCategoryId === cat.id;
-
-          return h(
-            'button',
-            {
-              type: 'button',
-              className: `cat-card module-card${isSelected ? ' selected' : ''}`,
-              style: {
-                background: pastel.bg,
-                color: pastel.fg,
-                borderColor: isSelected ? pastel.accent : pastel.border
-              },
-              onClick: () => {
-                state.selectedCategoryId = isSelected ? null : cat.id;
-                render();
-                listSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
-              }
-            },
-            h(
-              'div',
-              { className: 'module-card-top' },
-              h('strong', { style: { fontSize: '14.5px' } }, `${cat.id}. ${cat.name}`),
-              cat.isExtended
-                ? h('span', { className: 'module-ext-badge' }, 'POZA 407')
-                : h('span', { className: 'module-count-pill' }, `${done}/${catLessons.length}`)
-            ),
-            h(
-              'span',
-              { style: { fontSize: '12px', opacity: 0.85 } },
-              `${catLessons.length} ${catLessons.length === 1 ? 'lekcja' : catLessons.length < 5 ? 'lekcje' : 'lekcji'} • ${totalQ} pytań`
-            ),
-            h(
-              'div',
-              { className: 'module-progress-track' },
-              h('div', { className: 'module-progress-fill', style: { width: `${pct}%`, background: pastel.accent } })
-            )
-          );
-        })
-      )
-    );
+        {
+          className: `lesson-row card-interactive${lp?.completed ? ' completed' : ''}`,
+          role: 'button',
+          tabIndex: '0',
+          onClick: () => {
+            state.activeLessonId = l.id;
+            render();
+            window.scrollTo({ top: 0, behavior: 'instant' });
+          },
+          onKeydown: (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              state.activeLessonId = l.id;
+              render();
+              window.scrollTo({ top: 0, behavior: 'instant' });
+            }
+          }
+        },
+        h(
+          'div',
+          { className: 'lesson-num', style: { background: pastel.bg, color: pastel.fg, borderColor: pastel.border } },
+          lp?.completed ? svgIcon(ICONS.check) : `L${l.id}`
+        ),
+        h(
+          'div',
+          { className: 'lesson-row-body' },
+          h(
+            'div',
+            { className: 'lesson-row-badges' },
+            h('span', { className: 'badge', style: { background: pastel.bg, color: pastel.fg, border: `1px solid ${pastel.border}` } }, `${cat.id}. ${cat.shortName}`),
+            l.isExtended ? h('span', { className: 'badge badge-ai' }, 'Wiedza ogólna • Poza bazą 407') : null,
+            l.updateNote ? h('span', { className: 'badge lesson-update-badge' }, 'Akt. 2025/2026') : null
+          ),
+          h('h4', { className: 'lesson-row-title' }, l.title),
+          h('p', { className: 'lesson-row-sub' }, l.subtitle),
+          h(
+            'div',
+            { className: 'lesson-row-meta' },
+            h('span', null, `${l.readingMinutes} min czytania`),
+            h('span', null, l.isExtended ? `${qCount} pytań sprawdzających` : `${qCount} pytań z bazy PIP`),
+            bestPct !== null
+              ? h('span', { className: bestPct >= 70 ? 'score-good' : 'score-mid' }, `Najlepszy wynik: ${lp.bestScore}/${lp.totalQuestions} (${bestPct}%)`)
+              : h('span', null, lp?.completed ? 'Przeczytana' : 'Otwarta')
+          )
+        ),
+        h('div', { className: 'lesson-row-arrow', 'aria-hidden': 'true' }, '→')
+      );
+    };
 
     const renderListSection = () => {
-      clear(listSection);
+      clear(modulesSection);
+      clear(searchResultsSection);
       const needle = state.search.trim().toLowerCase();
-      const filtered = lessons.filter((l) => {
-        if (state.filter === 'official' && l.isExtended) return false;
-        if (state.filter === 'extended' && !l.isExtended) return false;
-        if (state.selectedCategoryId && l.categoryId !== state.selectedCategoryId) return false;
-        if (!needle) return true;
-        const haystack = [
-          l.title,
-          l.subtitle,
-          l.legalBasis,
-          l.overview,
-          ...(l.sections || []).map((s) => `${s.title} ${s.body}`),
-          ...(l.exceptions || [])
-        ]
-          .join(' ')
-          .toLowerCase();
-        return haystack.includes(needle);
-      });
 
-      const activeCat = state.selectedCategoryId ? categoryById(state.selectedCategoryId) : null;
-      listSection.appendChild(
+      if (needle) {
+        const filtered = lessons.filter((l) => {
+          if (state.filter === 'official' && l.isExtended) return false;
+          if (state.filter === 'extended' && !l.isExtended) return false;
+          const haystack = [
+            l.title,
+            l.subtitle,
+            l.legalBasis,
+            l.overview,
+            ...(l.sections || []).map((s) => `${s.title} ${s.body}`),
+            ...(l.exceptions || [])
+          ]
+            .join(' ')
+            .toLowerCase();
+          return haystack.includes(needle);
+        });
+
+        searchResultsSection.appendChild(
+          h(
+            'div',
+            { className: 'section-heading' },
+            h('h3', null, `Wyniki wyszukiwania (${filtered.length})`)
+          )
+        );
+        if (!filtered.length) {
+          searchResultsSection.appendChild(
+            h('div', { className: 'empty-state' }, 'Brak lekcji pasujących do wyszukiwania.')
+          );
+          return;
+        }
+        const listEl = h('div', { className: 'lesson-list' });
+        filtered.forEach((l) => listEl.appendChild(buildLessonRow(l)));
+        searchResultsSection.appendChild(listEl);
+        return;
+      }
+
+      const anyExpanded = visibleCategories.some((c) => state.expandedCategories.has(c.id));
+      modulesSection.appendChild(
         h(
           'div',
           { className: 'section-heading' },
+          h('h3', null, `Moduły tematyczne (${visibleCategories.length})`),
           h(
-            'h3',
-            null,
-            activeCat
-              ? `Lekcje w module ${activeCat.id}. ${activeCat.name} (${filtered.length})`
-              : `Rekomendowana ścieżka nauki (${filtered.length})`
+            'button',
+            {
+              type: 'button',
+              className: 'btn btn-ghost btn-sm',
+              onClick: () => {
+                if (anyExpanded) {
+                  state.expandedCategories.clear();
+                } else {
+                  visibleCategories.forEach((c) => state.expandedCategories.add(c.id));
+                }
+                renderListSection();
+              }
+            },
+            anyExpanded ? 'Zwiń wszystkie' : 'Rozwiń wszystkie'
           )
         )
       );
 
-      if (!filtered.length) {
-        listSection.appendChild(
-          h('div', { className: 'empty-state' }, 'Brak lekcji pasujących do wyszukiwania.')
+      const accordionList = h('div', { className: 'module-accordion-list' });
+      for (const cat of visibleCategories) {
+        const catLessons = lessons.filter((l) => l.categoryId === cat.id);
+        const done = catLessons.filter((l) => store.getLessonProgress(l.id)?.completed).length;
+        const totalQ = catLessons.reduce(
+          (sum, l) => sum + (l.isExtended ? l.extraQuestions.length : l.questionIds.length),
+          0
         );
-        return;
-      }
+        const pct = catLessons.length ? Math.round((done / catLessons.length) * 100) : 0;
+        const pastel = pastelForCategory(cat.id, isDark);
+        const isExpanded = state.expandedCategories.has(cat.id);
 
-      const listEl = h('div', { className: 'lesson-list' });
-      for (const l of filtered) {
-        const cat = categoryById(l.categoryId);
-        const pastel = pastelForCategory(l.categoryId, isDark);
-        const lp = store.getLessonProgress(l.id);
-        const qCount = l.isExtended ? l.extraQuestions.length : l.questionIds.length;
-        const bestPct = lp && lp.totalQuestions > 0 ? Math.round((lp.bestScore / lp.totalQuestions) * 100) : null;
-
-        listEl.appendChild(
+        const item = h('div', { className: `module-accordion-item${isExpanded ? ' is-open' : ''}` });
+        const headerBtn = h(
+          'button',
+          {
+            type: 'button',
+            className: `cat-card module-card${isExpanded ? ' selected' : ''}`,
+            'aria-expanded': isExpanded ? 'true' : 'false',
+            style: {
+              background: pastel.bg,
+              color: pastel.fg,
+              borderColor: isExpanded ? pastel.accent : pastel.border
+            },
+            onClick: () => {
+              if (state.expandedCategories.has(cat.id)) {
+                state.expandedCategories.delete(cat.id);
+              } else {
+                state.expandedCategories.add(cat.id);
+              }
+              renderListSection();
+            }
+          },
           h(
             'div',
-            {
-              className: `lesson-row card-interactive${lp?.completed ? ' completed' : ''}`,
-              role: 'button',
-              tabIndex: '0',
-              onClick: () => {
-                state.activeLessonId = l.id;
-                render();
-                window.scrollTo({ top: 0, behavior: 'instant' });
-              },
-              onKeydown: (e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                  e.preventDefault();
-                  state.activeLessonId = l.id;
-                  render();
-                  window.scrollTo({ top: 0, behavior: 'instant' });
-                }
-              }
-            },
+            { className: 'module-card-top' },
+            h('strong', { style: { fontSize: '15px' } }, `${cat.id}. ${cat.name}`),
             h(
               'div',
-              { className: 'lesson-num', style: { background: pastel.bg, color: pastel.fg, borderColor: pastel.border } },
-              lp?.completed ? svgIcon(ICONS.check) : `L${l.id}`
-            ),
-            h(
-              'div',
-              { className: 'lesson-row-body' },
-              h(
-                'div',
-                { className: 'lesson-row-badges' },
-                h('span', { className: 'badge', style: { background: pastel.bg, color: pastel.fg, border: `1px solid ${pastel.border}` } }, `${cat.id}. ${cat.shortName}`),
-                l.isExtended ? h('span', { className: 'badge badge-ai' }, 'Wiedza ogólna • Poza bazą 407') : null,
-                l.updateNote ? h('span', { className: 'badge lesson-update-badge' }, 'Akt. 2025/2026') : null
-              ),
-              h('h4', { className: 'lesson-row-title' }, l.title),
-              h('p', { className: 'lesson-row-sub' }, l.subtitle),
-              h(
-                'div',
-                { className: 'lesson-row-meta' },
-                h('span', null, `${l.readingMinutes} min czytania`),
-                h('span', null, l.isExtended ? `${qCount} pytań sprawdzających` : `${qCount} pytań z bazy PIP`),
-                bestPct !== null
-                  ? h('span', { className: bestPct >= 70 ? 'score-good' : 'score-mid' }, `Najlepszy wynik: ${lp.bestScore}/${lp.totalQuestions} (${bestPct}%)`)
-                  : h('span', null, lp?.completed ? 'Przeczytana' : 'Otwarta')
-              )
-            ),
-            h('div', { className: 'lesson-row-arrow', 'aria-hidden': 'true' }, '→')
+              { className: 'module-card-meta-right' },
+              cat.isExtended
+                ? h('span', { className: 'module-ext-badge' }, 'POZA 407')
+                : h('span', { className: 'module-count-pill' }, `${done}/${catLessons.length}`),
+              h('span', { className: 'module-chevron', 'aria-hidden': 'true' }, '▾')
+            )
+          ),
+          h(
+            'span',
+            { style: { fontSize: '12.5px', opacity: 0.85 } },
+            `${catLessons.length} ${catLessons.length === 1 ? 'lekcja' : catLessons.length < 5 ? 'lekcje' : 'lekcji'} • ${totalQ} pytań • dotknij, aby ${isExpanded ? 'zwinąć' : 'rozwinąć'}`
+          ),
+          h(
+            'div',
+            { className: 'module-progress-track' },
+            h('div', { className: 'module-progress-fill', style: { width: `${pct}%`, background: pastel.accent } })
           )
         );
+        item.appendChild(headerBtn);
+
+        if (isExpanded) {
+          const panel = h('div', { className: 'module-accordion-panel lesson-list' });
+          catLessons.forEach((l) => panel.appendChild(buildLessonRow(l)));
+          item.appendChild(panel);
+        }
+
+        accordionList.appendChild(item);
       }
-      listSection.appendChild(listEl);
+      modulesSection.appendChild(accordionList);
     };
 
     renderListSection();
-    return h('div', null, header, statsStrip, toolbar, modulesSection, listSection);
+    return h('div', null, header, statsStrip, toolbar, searchResultsSection, modulesSection);
   }
 
   function renderLessonReader(lesson) {
