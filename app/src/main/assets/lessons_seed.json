@@ -48,8 +48,8 @@
     ],
     "numbers": [
       {
-        "label": "Podstawy nawiązania stosunku pracy",
-        "value": "5 form (art. 2 KP)"
+        "label": "Podstawy stosunku pracy (art. 2 KP)",
+        "value": "5 form nawiązania"
       },
       {
         "label": "Organ nadrzędny nad PIP",
@@ -57,11 +57,11 @@
       },
       {
         "label": "Główny akt prawny",
-        "value": "KP (Dz.U. 2026 poz. 1245)"
+        "value": "Kodeks pracy (t.j. 2026)"
       },
       {
         "label": "Mandat PIP (od 8.07.2026 r.)",
-        "value": "do 5 000 zł (10 000 zł rec.)"
+        "value": "do 5 000 zł (recydywa: 10 000 zł)"
       }
     ],
     "comparisonTable": {
@@ -171,20 +171,20 @@
     ],
     "numbers": [
       {
-        "label": "Termin informacji o warunkach zatrudnienia",
-        "value": "7 dni od dopuszczenia"
+        "label": "Informacja o warunkach zatrudnienia",
+        "value": "7 dni od rozpoczęcia pracy"
       },
       {
-        "label": "Termin informacji o ZUS / zabezpieczeniu",
-        "value": "30 dni od dopuszczenia"
+        "label": "Informacja o ZUS / zabezpieczeniu",
+        "value": "30 dni od rozpoczęcia pracy"
       },
       {
-        "label": "Rodzaje umów o pracę (KP)",
-        "value": "Bezterminowe i terminowe"
+        "label": "Rodzaje umów o pracę",
+        "value": "3 (próbna, określona, nieokreślona)"
       },
       {
-        "label": "Ważność ustnej umowy o pracę",
-        "value": "WAŻNA (ale wykroczenie bez potw.)"
+        "label": "Umowa ustna o pracę",
+        "value": "WAŻNA (brak pisma = wykroczenie)"
       }
     ],
     "comparisonTable": {
@@ -296,14 +296,14 @@
     "numbers": [
       {
         "label": "Maksymalny okres próbny",
-        "value": "1 / 2 / 3 miesiące"
+        "value": "1 / 2 / 3 miesiące (wg kolejnej umowy)"
       },
       {
-        "label": "Jednokrotne wydłużenie próbnej",
-        "value": "maks. +1 miesiąc"
+        "label": "Wydłużenie okresu próbnego",
+        "value": "+1 mies. (tylko dla 1–2 mies.)"
       },
       {
-        "label": "Limit czasu określonego",
+        "label": "Limit umów na czas określony",
         "value": "33 miesiące i 3 umowy"
       },
       {
@@ -312,7 +312,7 @@
       },
       {
         "label": "Powierzenie innej pracy (art. 42 § 4)",
-        "value": "maks. 3 mies. / rok"
+        "value": "maks. 3 miesiące w roku"
       },
       {
         "label": "Staż do wniosku (art. 29³ KP)",
@@ -399,7 +399,8 @@
           "Umowa na okres próbny (art. 34 KP): 3 dni robocze (próba ≤2 tyg.), 1 tydzień (próba >2 tyg. i <3 mies.), 2 tygodnie (próba = 3 miesiące).",
           "Umowa na czas określony i nieokreślony (art. 36 § 1 KP): 2 tygodnie (staż <6 mies.), 1 miesiąc (staż ≥6 mies. i <3 lata), 3 miesiące (staż ≥3 lata).",
           "Do stażu decydującego o długości wypowiedzenia wlicza się zatrudnienie u danego pracodawcy oraz u poprzedniego, jeśli doszło do przejścia zakładu pracy (art. 23¹ KP).",
-          "Koniec okresu wypowiedzenia (art. 30 § 2¹ KP): wyrażony w tygodniach kończy się ZAWSZE w sobotę; wyrażony w miesiącach kończy się ZAWSZE w ostatnim dniu miesiąca!"
+          "Koniec okresu wypowiedzenia (art. 30 § 2¹ KP): wyrażony w tygodniach kończy się ZAWSZE w sobotę; wyrażony w miesiącach kończy się ZAWSZE w ostatnim dniu miesiąca!",
+          "Konsultacja związkowa (art. 38 KP): przy wypowiedzeniu umowy na czas nieokreślony lub określony pracodawca zawiadamia na piśmie zakładową organizację związkową o zamiarze i przyczynie — związek ma 5 dni na zgłoszenie zastrzeżeń (opinia nie jest wiążąca)."
         ]
       },
       {
@@ -432,16 +433,16 @@
     ],
     "numbers": [
       {
-        "label": "Okresy wypow. (próbna)",
+        "label": "Wypowiedzenie — okres próbny",
         "value": "3 dni rob. / 1 tydz. / 2 tyg."
       },
       {
-        "label": "Okresy wypow. (określona / nieokreślona)",
+        "label": "Wypowiedzenie — określona i nieokreślona",
         "value": "2 tyg. / 1 mies. / 3 mies."
       },
       {
-        "label": "Szukanie pracy (wyp. pracodawcy)",
-        "value": "2 dni rob. (2 tyg./1 m.) lub 3 dni (3 m.)"
+        "label": "Dni na szukanie pracy (≥2 tyg. / 3 mies.)",
+        "value": "2 dni / 3 dni robocze"
       },
       {
         "label": "Ochrona przedemerytalna",
@@ -452,8 +453,8 @@
         "value": "co najmniej 20 pracowników"
       },
       {
-        "label": "Wysokość odprawy (staż)",
-        "value": "1 / 2 / 3-mies. (maks. 15× płaca min.)"
+        "label": "Wysokość odprawy pieniężnej",
+        "value": "1 / 2 / 3 mies. (maks. 15× płaca min.)"
       }
     ],
     "comparisonTable": {
@@ -578,19 +579,23 @@
     "numbers": [
       {
         "label": "Termin na dyscyplinarkę (art. 52 § 2)",
-        "value": "1 miesiąc od wiadomości"
+        "value": "1 miesiąc od uzyskania wiadomości"
       },
       {
-        "label": "Choroba — staż < 6 mies. (art. 53)",
-        "value": "ponad 3 miesiące"
+        "label": "Choroba — staż poniżej 6 mies. (art. 53)",
+        "value": "ponad 3 miesiące nieobecności"
+      },
+      {
+        "label": "Choroba — staż min. 6 mies. (art. 53)",
+        "value": "182 dni zasiłku + 3 miesiące"
       },
       {
         "label": "Tymczasowe aresztowanie (art. 66)",
-        "value": "wygaśnięcie po 3 mies."
+        "value": "wygaśnięcie umowy po 3 mies."
       },
       {
-        "label": "Termin dla pracownika (art. 55 § 2)",
-        "value": "1 miesiąc od wiadomości"
+        "label": "Rozwiązanie przez pracownika (art. 55)",
+        "value": "1 miesiąc od uzyskania wiadomości"
       }
     ],
     "comparisonTable": {
@@ -705,23 +710,23 @@
     "numbers": [
       {
         "label": "Wydanie świadectwa pracy",
-        "value": "W dniu ustania (wyj. 7 dni)"
+        "value": "w dniu ustania (wyjątkowo 7 dni)"
       },
       {
         "label": "Kolejna umowa bez świadectwa",
-        "value": "w ciągu 7 dni"
+        "value": "do 7 dni (na wniosek pracownika)"
       },
       {
-        "label": "Wniosek o sprostowanie",
+        "label": "Wniosek o sprostowanie świadectwa",
         "value": "14 dni od otrzymania"
       },
       {
-        "label": "Odwołanie od zwolnienia (art. 264)",
-        "value": "21 dni od doręczenia"
+        "label": "Odwołanie do sądu pracy (art. 264)",
+        "value": "21 dni od doręczenia pisma"
       },
       {
-        "label": "Przechowywanie akt (od 2019 r.)",
-        "value": "10 lat (starsze: 50 lat)"
+        "label": "Przechowywanie akt osobowych",
+        "value": "10 lat (od 2019 r.) / 50 lat (starsze)"
       }
     ],
     "comparisonTable": {
@@ -840,7 +845,7 @@
     "numbers": [
       {
         "label": "Okazjonalna praca zdalna",
-        "value": "maks. 24 dni / rok"
+        "value": "maks. 24 dni w roku"
       },
       {
         "label": "Przechowywanie nagrań z kamer",
@@ -852,11 +857,11 @@
       },
       {
         "label": "Próg obowiązkowego ZFŚS (1 stycznia)",
-        "value": "≥ 50 pełnych etatów"
+        "value": "co najmniej 50 pełnych etatów"
       },
       {
-        "label": "Polecenie pracy zdalnej po epidemii",
-        "value": "do 3 mies. po odwołaniu"
+        "label": "Praca zdalna po epidemii",
+        "value": "do 3 mies. po odwołaniu stanu"
       }
     ],
     "comparisonTable": {
@@ -961,28 +966,28 @@
     ],
     "numbers": [
       {
-        "label": "Płaca minimalna 2026 (etat)",
+        "label": "Płaca minimalna 2026 (pełny etat)",
         "value": "4 806 zł brutto / mies."
       },
       {
-        "label": "Stawka godzinowa 2026",
+        "label": "Minimalna stawka godzinowa 2026",
         "value": "31,40 zł brutto / godz."
       },
       {
-        "label": "Maksymalny termin wypłaty",
-        "value": "do 10. dnia nast. mies."
+        "label": "Maksymalny termin wypłaty pensji",
+        "value": "do 10. dnia następnego miesiąca"
       },
       {
         "label": "Próg regulaminu wynagradzania",
-        "value": "≥ 50 pracowników"
+        "value": "co najmniej 50 pracowników"
       },
       {
-        "label": "Wynagrodzenie za przestój (brak stawki)",
-        "value": "60% wynagrodzenia"
+        "label": "Przestój (brak stawki godzinowej)",
+        "value": "60% (nie mniej niż minimalna)"
       },
       {
-        "label": "Dodatek nocny / nadgodz. w nocy",
-        "value": "20% min. / +100%"
+        "label": "Dodatek nocny / nadgodziny w nocy",
+        "value": "20% stawki z min. / +100% pensji"
       }
     ],
     "comparisonTable": {
@@ -1079,7 +1084,8 @@
         "bullets": [
           "Limit finansowany przez pracodawcę w roku kalendarzowym: do 33 dni (pracownik do 50. r.ż.) albo do 14 dni (pracownik, który ukończył 50 lat).",
           "Zasiłek chorobowy z ubezpieczenia wypadkowego (wypadek przy pracy): 100% podstawy wymiaru (w oficjalnym kluczu PIP wskazuje się również wypadek w drodze do pracy — uwaga: w praktyce ZUS wypadek w drodze do pracy daje 100% zasiłku chorobowego z ubezpieczenia chorobowego!).",
-          "Chorobowe NIE przysługuje w okresie urlopu bezpłatnego, urlopu wychowawczego i tymczasowego aresztowania."
+          "Chorobowe NIE przysługuje w okresie urlopu bezpłatnego, urlopu wychowawczego i tymczasowego aresztowania.",
+          "Wysokość świadczenia chorobowego: standardowo 80% podstawy wymiaru — od 1.01.2022 r. także za pobyt w szpitalu (dawną obniżkę do 70% uchylono!). 100% przysługuje w ciąży, wskutek wypadku przy pracy / w drodze do lub z pracy, choroby zawodowej oraz dla kandydatów na dawców / dawców komórek, tkanek i narządów."
         ]
       },
       {
@@ -1101,27 +1107,27 @@
     "numbers": [
       {
         "label": "Potrącenie alimentacyjne",
-        "value": "do 3/5 pensji (brak kwoty wolnej)"
+        "value": "do 3/5 netto (brak kwoty wolnej)"
       },
       {
         "label": "Potrącenie niealimentacyjne",
-        "value": "do 1/2 (kwota wolna 100% min.)"
+        "value": "do 1/2 netto (wolne: min. netto)"
       },
       {
         "label": "Kwota wolna: zaliczki / kary",
         "value": "75% / 90% płacy min. netto"
       },
       {
-        "label": "Chorobowe od pracodawcy / rok",
+        "label": "Wynagrodzenie chorobowe (od firmy)",
         "value": "33 dni (do 50 l.) / 14 dni (50+)"
       },
       {
-        "label": "Odprawa emerytalno-rentowa",
-        "value": "1-mies. (raz w życiu z KP)"
+        "label": "Wysokość chorobowego (także szpital)",
+        "value": "80% (100% ciąża / wypadek / dawca)"
       },
       {
-        "label": "Odprawa pośmiertna (staż)",
-        "value": "1 / 3 / 6-mies. (<10 / ≥10 / ≥15 l.)"
+        "label": "Odprawa emerytalna / pośmiertna",
+        "value": "1 mies. / 1, 3 lub 6 mies."
       }
     ],
     "comparisonTable": {
@@ -1253,28 +1259,28 @@
     ],
     "numbers": [
       {
-        "label": "Norma podstawowa",
-        "value": "8 h / dobę, przec. 40 h / tydz."
+        "label": "Norma podstawowa czasu pracy",
+        "value": "8 h / dobę, przeciętnie 40 h / tydz."
       },
       {
-        "label": "Maks. tydzień z nadgodzinami",
+        "label": "Maksymalny tydzień z nadgodzinami",
         "value": "przeciętnie 48 godzin"
       },
       {
-        "label": "Maks. okres rozliczeniowy",
+        "label": "Maksymalny okres rozliczeniowy",
         "value": "12 miesięcy"
       },
       {
-        "label": "Grafik: okres / wyprzedzenie",
-        "value": "min. 1 mies. / min. 1 tydz."
+        "label": "Grafik pracy (okres / wyprzedzenie)",
+        "value": "min. 1 mies. / min. 7 dni przed"
       },
       {
-        "label": "Święto inne niż niedziela",
-        "value": "−8 h wymiaru"
+        "label": "Święto w innym dniu niż niedziela",
+        "value": "obniża wymiar o 8 godzin"
       },
       {
-        "label": "Lunch / przerywany system",
-        "value": "maks. 60 min / maks. 5 h"
+        "label": "Przerwa obiadowa / system przerywany",
+        "value": "maks. 60 min (bezpł.) / maks. 5 h"
       }
     ],
     "comparisonTable": {
@@ -1396,23 +1402,23 @@
     "numbers": [
       {
         "label": "Odpoczynek dobowy",
-        "value": "min. 11 h (maks. 13 h pracy)"
+        "value": "min. 11 h (maks. 13 h pracy/dobę)"
       },
       {
         "label": "Odpoczynek tygodniowy",
-        "value": "min. 35 h (wyjątek: 24 h)"
+        "value": "min. 35 h (wyjątkowo 24 h)"
       },
       {
-        "label": "Zwolnienie — siła wyższa",
-        "value": "2 dni lub 16 h / rok"
+        "label": "Zwolnienie — siła wyższa (art. 148¹)",
+        "value": "2 dni lub 16 godzin / rok"
       },
       {
         "label": "Wynagrodzenie — siła wyższa",
-        "value": "50% wynagrodzenia"
+        "value": "50% (liczone jak za urlop)"
       },
       {
-        "label": "Kadencja SIP (wybierany przez załogę)",
-        "value": "4 lata"
+        "label": "Kadencja Społ. Inspektora Pracy",
+        "value": "4 lata (wybierany przez załogę)"
       }
     ],
     "comparisonTable": {
@@ -1522,24 +1528,24 @@
     ],
     "numbers": [
       {
-        "label": "Czas wolny NA WNIOSEK",
-        "value": "1:1 (taki sam wymiar)"
+        "label": "Czas wolny NA WNIOSEK pracownika",
+        "value": "1:1 (godzina za godzinę)"
       },
       {
-        "label": "Czas wolny BEZ WNIOSKU",
+        "label": "Czas wolny BEZ WNIOSKU (decyzja firmy)",
         "value": "1:1,5 (o połowę więcej)"
       },
       {
-        "label": "Pora nocna",
+        "label": "Pora nocna (do wyboru w firmie)",
         "value": "8 h między 21:00 a 7:00"
       },
       {
-        "label": "Dzień wolny za niedzielę",
-        "value": "±6 dni kalendarzowych"
+        "label": "Dzień wolny za pracę w niedzielę",
+        "value": "w ciągu 6 dni przed lub po niej"
       },
       {
         "label": "Gwarantowana wolna niedziela",
-        "value": "raz na 4 tygodnie"
+        "value": "przynajmniej raz na 4 tygodnie"
       }
     ],
     "comparisonTable": {
@@ -1644,20 +1650,20 @@
     ],
     "numbers": [
       {
-        "label": "Próg przedłużenia umowy do porodu",
-        "value": "umowa > 1 m. + > 3. mies. ciąży"
+        "label": "Przedłużenie umowy do dnia porodu",
+        "value": "umowa >1 mies., po 3. mies. ciąży"
       },
       {
-        "label": "Ochrona rodzica (art. 178 § 2)",
-        "value": "do ukończenia 8 lat"
+        "label": "Ochrona rodzica (art. 178 § 2 KP)",
+        "value": "do ukończenia 8 lat przez dziecko"
       },
       {
-        "label": "Dźwiganie w ciąży (stałe/dorywcze)",
-        "value": "3 kg / 5 kg"
+        "label": "Dźwiganie w ciąży (stałe / dorywcze)",
+        "value": "maks. 3 kg / maks. 5 kg"
       },
       {
-        "label": "Jedyny wyjątek wypowiedzenia w ciąży",
-        "value": "upadłość lub likwidacja"
+        "label": "Jedyny wyjątek zwolnienia w ciąży",
+        "value": "upadłość lub likwidacja firmy"
       }
     ],
     "comparisonTable": {
@@ -1764,23 +1770,23 @@
     ],
     "numbers": [
       {
-        "label": "Macierzyński (1 / 2 / 3 dzieci)",
-        "value": "20 / 31 / 33 tygodnie"
+        "label": "Urlop macierzyński (1 / 2 / 3 / 4 / 5+)",
+        "value": "20 / 31 / 33 / 35 / 37 tygodni"
       },
       {
         "label": "Część przed porodem",
         "value": "maks. 6 tygodni"
       },
       {
-        "label": "Min. po porodzie (rezygnacja / porzucenie)",
-        "value": "14 tyg. / 8 tyg."
+        "label": "Minimum po porodzie dla matki",
+        "value": "14 tyg. (wyjątkowo 8 tyg.)"
       },
       {
         "label": "Uzupełniający macierzyński (2025)",
         "value": "do 8 lub 15 tygodni (100%)"
       },
       {
-        "label": "Urlop ojcowski",
+        "label": "Urlop ojcowski (art. 182³ KP)",
         "value": "2 tyg. (do 12. mies. życia)"
       }
     ],
@@ -1858,7 +1864,8 @@
           "Wniosek: w terminie nie krótszym niż 21 dni przed rozpoczęciem urlopu.",
           "Podział: maksymalnie w 5 częściach, nie później niż do końca roku kalendarzowego, w którym dziecko kończy 6 lat.",
           "Oboje rodzice mogą korzystać z urlopu rodzicielskiego JEDNOCZEŚNIE (łączny czas nie może przekroczyć 41/43 tyg.).",
-          "Łączenie z pracą: można łączyć urlop rodzicielski z pracą (maks. 1/2 etatu) wyłącznie u pracodawcy udzielającego tego urlopu — urlop ulega wtedy proporcjonalnemu wydłużeniu (maks. do 82 tyg. przy 1 dziecku)."
+          "Łączenie z pracą: można łączyć urlop rodzicielski z pracą (maks. 1/2 etatu) wyłącznie u pracodawcy udzielającego tego urlopu — urlop ulega wtedy proporcjonalnemu wydłużeniu (maks. do 82 tyg. przy 1 dziecku).",
+          "Wysokość zasiłku (ZUS): standardowo 100% za urlop macierzyński + 70% za urlop rodzicielski. Jeśli rodzic złoży wniosek o cały urlop w ciągu 21 dni od porodu — otrzymuje uśrednione 81,5% przez cały okres (ale nieprzenoszalne 9 tyg. drugiego rodzica jest zawsze płatne 70%!)."
         ]
       },
       {
@@ -1883,28 +1890,28 @@
     ],
     "numbers": [
       {
-        "label": "Rodzicielski (łącznie / 1 rodzic)",
-        "value": "41 tyg. / maks. 32 tyg."
+        "label": "Urlop rodzicielski (1 dziecko / 1 rodzic)",
+        "value": "41 tyg. (bliźnięta: 43 tyg.)"
       },
       {
-        "label": "Nieprzenoszalna część rodzicielskiego",
-        "value": "9 tyg. (każdy rodzic)"
+        "label": "Część nieprzenoszalna (rodzicielski)",
+        "value": "9 tyg. dla każdego rodzica (70%)"
       },
       {
-        "label": "Wniosek o rodzicielski / maks. części",
-        "value": "21 dni przed / 5 części"
+        "label": "Zasiłek (macierzyński / rodzicielski)",
+        "value": "100% + 70% lub 81,5% (wniosek 21 dni)"
       },
       {
-        "label": "Wychowawczy (staż / wymiar / części)",
-        "value": "6 mies. / 36 mies. / 5 części"
+        "label": "Urlop wychowawczy (staż / czas / części)",
+        "value": "6 mies. / 36 mies. / do 5 części"
       },
       {
-        "label": "Przerwy na karmienie (>6 h)",
-        "value": "2 × 30 min (płatne)"
+        "label": "Przerwy na karmienie (praca >6 h)",
+        "value": "2 × 30 min (≥2 dzieci: 2 × 45 min)"
       },
       {
-        "label": "Opieka (płatna) / urlop opiekuńczy",
-        "value": "2 dni (14 l.) / 5 dni (bezpł.)"
+        "label": "Opieka art. 188 / urlop opiekuńczy",
+        "value": "2 dni płatne / 5 dni bezpłatne"
       }
     ],
     "comparisonTable": {
@@ -2295,16 +2302,16 @@
     ],
     "numbers": [
       {
-        "label": "Urlop na żądanie",
+        "label": "Urlop na żądanie (wlicza się do puli)",
         "value": "maks. 4 dni / rok (w dniu startu)"
       },
       {
-        "label": "Forma wniosku o bezpłatny",
+        "label": "Forma wniosku o urlop bezpłatny",
         "value": "wyłącznie pisemna"
       },
       {
-        "label": "Zgon ojczyma / ślub dziecka (§ 15)",
-        "value": "2 dni / 1 dzień"
+        "label": "Urlop okolicznościowy (§ 15 rozp.)",
+        "value": "2 dni lub 1 dzień (wg zdarzenia)"
       },
       {
         "label": "Urlop szkoleniowy (matura / dyplom)",
@@ -2425,24 +2432,28 @@
     ],
     "numbers": [
       {
-        "label": "Wiek młodocianego",
+        "label": "Wiek pracownika młodocianego",
         "value": "15 – 18 lat"
       },
       {
-        "label": "Dobowy czas pracy (≤16 / >16 l.)",
-        "value": "6 h / 8 h"
+        "label": "Dobowy czas pracy (do 16 / powyżej 16 l.)",
+        "value": "maks. 6 h / maks. 8 h"
       },
       {
-        "label": "Przerwa (> 4,5 h pracy)",
-        "value": "30 minut (płatna)"
+        "label": "Przerwa (praca powyżej 4,5 h)",
+        "value": "30 minut (płatna, wliczana)"
       },
       {
         "label": "Odpoczynek (dobowy / tygodniowy)",
         "value": "14 h / 48 h (z niedzielą)"
       },
       {
-        "label": "Urlop (6 mies. / 1 rok / 18 lat)",
-        "value": "12 / 26 / 20 dni"
+        "label": "Urlop w 1. roku (6 mies. / po roku)",
+        "value": "12 dni + 26 dni (razem 38 dni)"
+      },
+      {
+        "label": "Urlop w roku ukończenia 18 lat",
+        "value": "20 dni (jeśli nabył wcześniej)"
       }
     ],
     "comparisonTable": {
@@ -2557,20 +2568,20 @@
     ],
     "numbers": [
       {
-        "label": "Lekki stopień — norma",
-        "value": "8 h / dobę, 40 h / tydz."
+        "label": "Stopień lekki — norma czasu pracy",
+        "value": "8 h / dobę, 40 h / tydzień"
       },
       {
         "label": "Umiarkowany i znaczny — norma",
-        "value": "7 h / dobę, 35 h / tydz. (1 etat)"
+        "value": "7 h / dobę, 35 h / tydz. (pełna pensja)"
       },
       {
-        "label": "Dodatkowa przerwa (wszyscy)",
+        "label": "Dodatkowa przerwa (wszystkie stopnie)",
         "value": "15 minut (wliczana, płatna)"
       },
       {
-        "label": "Urlop dodatkowy (znaczny / umiark.)",
-        "value": "10 dni roboczych (po 1 roku)"
+        "label": "Urlop dodatkowy (znaczny / umiarkowany)",
+        "value": "10 dni (po roku od orzeczenia)"
       }
     ],
     "comparisonTable": {
@@ -2667,9 +2678,9 @@
         "title": "Sankcje za nielegalne zatrudnienie i organy kontrolne",
         "body": "Nielegalne zatrudnienie i nieprawidłowe zgłoszenie do ubezpieczeń podlegają wysokim karom nakładanym przez Państwową Inspekcję Pracy (PIP), Zakład Ubezpieczeń Społecznych (ZUS) oraz Krajową Administrację Skarbową (KAS).",
         "bullets": [
-          "Brak pisemnego potwierdzenia umowy przed dopuszczeniem do pracy (art. 281 § 1 pkt 2 KP): grzywna od 1 000 zł do 30 000 zł.",
-          "Zawieranie umowy cywilnoprawnej zamiast umowy o pracę (art. 281 § 1 pkt 1 KP): grzywna od 1 000 zł do 30 000 zł.",
-          "Brak zgłoszenia lub nieterminowe zgłoszenie do ZUS (art. 98 ust. 1 ustawy o systemie ubezpieczeń społecznych): kara grzywny do 5 000 zł oraz obowiązek opłacenia zaległych składek wraz z odsetkami."
+          "Brak pisemnego potwierdzenia umowy przed dopuszczeniem do pracy (art. 281 § 1 pkt 2 KP): grzywna sądowa 2 000 – 60 000 zł (od 8.07.2026 r.; wcześniej 1 000 – 30 000 zł).",
+          "Zawieranie umowy cywilnoprawnej zamiast umowy o pracę (art. 281 § 1 pkt 1 KP): grzywna sądowa 2 000 – 60 000 zł (od 8.07.2026 r.; wcześniej 1 000 – 30 000 zł).",
+          "Brak zgłoszenia lub nieterminowe zgłoszenie do ZUS (art. 98 ust. 1 ustawy o systemie ubezpieczeń społecznych): kara grzywny do 5 000 zł oraz obowiązek zapłaty zaległych składek wraz z odsetkami."
         ]
       }
     ],
@@ -2679,16 +2690,16 @@
         "value": "7 dni od powstania obowiązku"
       },
       {
-        "label": "Wejście w życie nowej ustawy",
-        "value": "1 czerwca 2025 r."
+        "label": "Nowa ustawa o rynku pracy",
+        "value": "obowiązuje od 1 czerwca 2025 r."
       },
       {
         "label": "Potwierdzenie umowy na piśmie",
         "value": "przed dopuszczeniem do pracy"
       },
       {
-        "label": "Grzywna PIP (brak umowy pisemnej)",
-        "value": "1 000 – 30 000 zł"
+        "label": "Grzywna sądowa KP (od 8.07.2026 r.)",
+        "value": "2 000 – 60 000 zł (brak pisma)"
       }
     ],
     "comparisonTable": {
@@ -3107,19 +3118,19 @@
     "numbers": [
       {
         "label": "Termin powiadomienia PIP",
-        "value": "najpóźniej w dniu startu"
+        "value": "najpóźniej w dniu startu pracy"
       },
       {
         "label": "Maks. ustawowy okres delegowania",
-        "value": "nie określono sztywnie"
+        "value": "brak sztywnego limitu w ustawie"
       },
       {
         "label": "Progi rozszerzonej ochrony UE",
-        "value": "12 mies. (do 18 z powiad.)"
+        "value": "12 mies. (do 18 z powiadomieniem)"
       },
       {
-        "label": "Przechowywanie dokumentów po delegowaniu",
-        "value": "2 lata (+ 5 dni na żądanie PIP)"
+        "label": "Przechowywanie dokumentacji",
+        "value": "2 lata po zakończeniu delegowania"
       }
     ],
     "comparisonTable": {
@@ -3583,24 +3594,24 @@
     ],
     "numbers": [
       {
-        "label": "Wyjątek od wstępnych badań",
-        "value": "ponowna umowa w ciągu 30 dni"
+        "label": "Wyjątek od badań wstępnych",
+        "value": "kolejna umowa w ciągu 30 dni"
       },
       {
         "label": "Próg badań kontrolnych",
-        "value": "choroba > 30 dni"
+        "value": "niezdolność (choroba) > 30 dni"
       },
       {
-        "label": "Szkolenia okresowe: niebezp. / robot.",
-        "value": "1 rok / 3 lata"
+        "label": "Szkolenia okresowe: niebezp. / robotnicy",
+        "value": "co 1 rok / co 3 lata"
       },
       {
-        "label": "Szkolenia okresowe: kadra / biuro",
-        "value": "5 lat / 6 lat"
+        "label": "Szkolenia okresowe: kierujący / biuro",
+        "value": "co 5 lat / co 6 lat"
       },
       {
         "label": "Czas i koszt szkoleń BHP",
-        "value": "w czasie pracy, koszt pracodawcy"
+        "value": "w czasie pracy, na koszt firmy"
       }
     ],
     "comparisonTable": {
@@ -3711,16 +3722,16 @@
     ],
     "numbers": [
       {
-        "label": "Czas używania ŚOI",
+        "label": "Okres używania ŚOI",
         "value": "do utraty cech ochronnych"
       },
       {
-        "label": "Ekwiwalent za pranie",
-        "value": "wysokość poniesionych kosztów"
+        "label": "Ekwiwalent za pranie odzieży",
+        "value": "równowartość poniesionych kosztów"
       },
       {
-        "label": "Napoje (otwarte / pomieszczenie)",
-        "value": "> 25°C / > 28°C"
+        "label": "Napoje (na zewnątrz / w budynku)",
+        "value": "powyżej 25°C / powyżej 28°C"
       }
     ],
     "comparisonTable": {
@@ -3809,7 +3820,8 @@
           "Podział ergonomii: koncepcyjna (projektowanie nowych stanowisk i maszyn; etap tworzenia modeli roboczych!) oraz korekcyjna (poprawa już istniejących warunków pracy).",
           "Stanowisko pracy: przestrzeń pracy wraz z wyposażeniem w środki i przedmioty pracy, w której pracownik lub zespół wykonuje pracę.",
           "Obciążenia człowieka w pracy: fizyczne (statyczne i dynamiczne) oraz nerwowo-psychiczne (umysłu, percepcyjne, emocjonalne).",
-          "Stres: reakcja psychofizjologiczna organizmu na bodźce szkodliwe i nieszkodliwe w środowisku. Brak aktywności ruchowej prowadzi do osłabienia układu kostnego i zmniejszenia wydolności organizmu."
+          "Stres: reakcja psychofizjologiczna organizmu na bodźce szkodliwe i nieszkodliwe w środowisku. Brak aktywności ruchowej prowadzi do osłabienia układu kostnego i zmniejszenia wydolności organizmu.",
+          "Minimalna temperatura w pomieszczeniach pracy (§ 30 rozp. ws. ogólnych przepisów BHP): co najmniej 14°C (chyba że względy technologiczne nie pozwalają), a w pomieszczeniach biurowych i przy lekkiej pracy fizycznej — nie niższa niż 18°C."
         ]
       },
       {
@@ -3838,10 +3850,10 @@
     "numbers": [
       {
         "label": "Pomieszczenie stałe / czasowe",
-        "value": "> 4 h / 2 – 4 h"
+        "value": "powyżej 4 h / od 2 do 4 h"
       },
       {
-        "label": "Kubatura (stała praca)",
+        "label": "Kubatura na osobę (praca stała)",
         "value": "min. 13 m³ / osobę"
       },
       {
@@ -3849,16 +3861,16 @@
         "value": "min. 3,3 m"
       },
       {
-        "label": "Odległość ustępów (bud. / otwarta)",
-        "value": "maks. 75 m / 125 m"
+        "label": "Temperatura (ogólnie / biuro i lekka)",
+        "value": "min. 14°C / min. 18°C"
       },
       {
-        "label": "Jadalnia (na 1 zmianie)",
-        "value": "powyżej 20 pracowników"
+        "label": "Odległość toalet (budynek / teren)",
+        "value": "maks. 75 m / maks. 125 m"
       },
       {
-        "label": "Przerwa przy monitorze ekranowym",
-        "value": "5 min po każdej godzinie"
+        "label": "Jadalnia / przerwa przy monitorze",
+        "value": ">20 osób na zmianie / 5 min na godz."
       }
     ],
     "comparisonTable": {
@@ -3986,34 +3998,37 @@
           "Mężczyzna na odległość przekraczającą 25 m: maks. 30 kg (nie wolno stosować limitu 50 kg!).",
           "Zespołowe przenoszenie przedmiotów >4 m i >30 kg (na 1 mężczyznę): maks. 25 kg (praca stała) / 42 kg (praca dorywcza).",
           "Zespołowe przemieszczanie na odległość >25 m (mężczyźni): niedopuszczalne dla ładunków powyżej 500 kg!",
-          "Kobieta w ciąży: maks. 3 kg (praca stała) / 5 kg (praca dorywcza)!"
+          "Kobieta w ciąży: maks. 3 kg (praca stała) / 5 kg (praca dorywcza)!",
+          "Kobieta (niebędąca w ciąży i niekarmiąca): maks. 12 kg (praca stała) / 20 kg (praca dorywcza).",
+          "Kobieta karmiąca piersią: maks. 6 kg (praca stała) / 10 kg (praca dorywcza).",
+          "Pracownicy młodociani (16–18 lat, zakaz prac wyłącznie załadunkowych): chłopcy do 40% normy mężczyzn (12 kg stała / 20 kg dorywcza); dziewczęta do 60% normy kobiet (ok. 7,2–8 kg stała / 12 kg dorywcza)."
         ]
       }
     ],
     "numbers": [
       {
-        "label": "Hałas słyszalny / NDN (8 h)",
+        "label": "Hałas słyszalny / próg NDN (8 h)",
         "value": "20 Hz–20 kHz / 85 dB"
       },
       {
-        "label": "Hałas nieustalony (zmiana)",
-        "value": "powyżej 5 dB"
-      },
-      {
-        "label": "Wyniki pomiarów / rejestr",
+        "label": "Przechowywanie pomiarów / rejestru",
         "value": "3 lata / 40 lat"
       },
       {
-        "label": "Mężczyzna (>25 m / stała)",
-        "value": "maks. 30 kg"
+        "label": "Mężczyzna (stała / dorywcza / >25 m)",
+        "value": "30 kg / 50 kg / maks. 30 kg"
       },
       {
-        "label": "Zespołowo (>4 m, na 1 mężczyznę)",
-        "value": "25 kg (stała) / 42 kg (doryw.)"
+        "label": "Kobieta (stała / dorywcza)",
+        "value": "12 kg / 20 kg"
       },
       {
-        "label": "Zespołowo (>25 m) / kobieta w ciąży",
-        "value": "maks. 500 kg / 3 kg"
+        "label": "Kobieta karmiąca (stała / dorywcza)",
+        "value": "6 kg / 10 kg"
+      },
+      {
+        "label": "Kobieta w ciąży (stała / dorywcza)",
+        "value": "3 kg / 5 kg"
       }
     ],
     "comparisonTable": {
@@ -4260,20 +4275,20 @@
     ],
     "numbers": [
       {
-        "label": "Sporządzenie protokołu powypadkowego",
+        "label": "Sporządzenie protokołu wypadku",
         "value": "do 14 dni od zgłoszenia"
+      },
+      {
+        "label": "Zatwierdzenie przez pracodawcę",
+        "value": "do 5 dni od sporządzenia"
       },
       {
         "label": "Przechowywanie dokumentacji wypadku",
         "value": "10 lat"
       },
       {
-        "label": "Zatwierdzanie protokołu",
-        "value": "pracodawca (5 dni)"
-      },
-      {
         "label": "Zgłoszenie choroby zawodowej",
-        "value": "PIS + OIP (oba organy!)"
+        "value": "Sanepid (PIS) i PIP (OIP)"
       }
     ],
     "comparisonTable": {
