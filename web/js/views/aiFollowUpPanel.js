@@ -4,6 +4,7 @@
 import { streamChatReply, formatAiError, isQuotaLimitError } from '../aiClient.js';
 import { formatFreeModelName } from '../config.js';
 import { renderLowQuotaBanner, openByokGuideModal } from './quotaUi.js';
+import { renderMarkdownInto } from '../markdown.js';
 import { clear, h, svgIcon, ICONS } from '../dom.js';
 
 const FOLLOW_UP_CHIPS = [
@@ -225,13 +226,16 @@ export function createAiFollowUpController({ store, onOpenSettings, onOpenByokGu
     const renderTurns = () => {
       clear(msgContainer);
       for (const turn of thread.turns) {
-        msgContainer.appendChild(
-          h(
-            'div',
-            { className: `followup-bubble ${turn.role === 'user' ? 'user' : 'assistant'}` },
-            turn.text || '…'
-          )
-        );
+        const isUser = turn.role === 'user';
+        const bubble = h('div', { className: `followup-bubble ${isUser ? 'user' : 'assistant'}` });
+        if (isUser) {
+          bubble.textContent = turn.text || '…';
+        } else if (turn.text) {
+          renderMarkdownInto(bubble, turn.text);
+        } else {
+          bubble.textContent = '…';
+        }
+        msgContainer.appendChild(bubble);
       }
     };
     renderTurns();

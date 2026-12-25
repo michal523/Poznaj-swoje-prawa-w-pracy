@@ -8,6 +8,7 @@ import {
 } from '../aiClient.js';
 import { searchOfflineKnowledge } from '../offlineSearch.js';
 import { renderLowQuotaBanner, renderOfflineSearchCard, openByokGuideModal } from './quotaUi.js';
+import { renderMarkdownInto } from '../markdown.js';
 import { clear, h, svgIcon, ICONS, showToast, uuid } from '../dom.js';
 
 export function createAssistantView({
@@ -108,7 +109,7 @@ export function createAssistantView({
           const m = target();
           if (m) m.text = partial;
           const bubble = container.querySelector(`[data-msg-id="${msgId}"]`);
-          if (bubble) bubble.textContent = partial;
+          if (bubble) renderMarkdownInto(bubble, partial);
         }
       });
       const m = target();
@@ -366,15 +367,21 @@ export function createAssistantView({
         if (msg.isUser) {
           body.appendChild(h('div', { className: 'chat-bubble-row user' }, h('div', { className: 'chat-bubble user' }, msg.text)));
         } else {
-          const col = h('div', { style: { maxWidth: 'min(680px, 92%)' } });
+          const col = h('div', { style: { maxWidth: 'min(720px, 96%)', minWidth: '0' } });
           const bubble = h(
             'div',
             {
               className: `chat-bubble ${msg.isError ? 'error' : 'assistant'}`,
               dataset: { msgId: msg.id }
-            },
-            msg.isStreaming && !msg.text ? 'Szukam podstawy prawnej…' : msg.text
+            }
           );
+          if (msg.isStreaming && !msg.text) {
+            bubble.textContent = 'Szukam podstawy prawnej…';
+          } else if (msg.isError) {
+            bubble.textContent = msg.text;
+          } else {
+            renderMarkdownInto(bubble, msg.text);
+          }
           col.appendChild(bubble);
           if (Array.isArray(msg.offlineResults)) {
             col.appendChild(renderOfflineSearchCard(msg.offlineResults, { onOpenLesson, onOpenArticle }));
@@ -409,12 +416,17 @@ export function createAssistantView({
       : null;
     if (lowQuotaBanner) container.appendChild(lowQuotaBanner);
 
+    const autoSize = (el) => {
+      el.style.height = 'auto';
+      el.style.height = `${Math.min(140, Math.max(44, el.scrollHeight))}px`;
+    };
     const textarea = h('textarea', {
       rows: '1',
-      placeholder: active ? 'Zadaj pytanie z prawa pracy… (Enter wysyła)' : 'Wpisz hasło do bazy offline lub dodaj klucz AI…',
+      placeholder: active ? 'Zapytaj o prawo pracy…' : 'Wpisz hasło offline lub dodaj klucz…',
       value: state.input,
       onInput: (e) => {
         state.input = e.target.value;
+        autoSize(e.target);
       },
       onKeydown: (e) => {
         if (e.key === 'Enter' && !e.shiftKey) {
@@ -424,6 +436,9 @@ export function createAssistantView({
         }
       }
     });
+    if (state.input) {
+      queueMicrotask(() => autoSize(textarea));
+    }
 
     const composer = h(
       'div',

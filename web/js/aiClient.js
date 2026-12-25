@@ -5,13 +5,12 @@ import { providerById } from './catalog.js';
 import { PUBLIC_FREE_PROVIDER_ID } from './config.js';
 
 const SYSTEM_PROMPT = [
-  'Jesteś ekspertem polskiego prawa pracy i konkursu Państwowej Inspekcji Pracy',
-  '„Poznaj swoje prawa w pracy”. Odpowiadasz wyłącznie po polsku, precyzyjnie,',
-  'przystępnie dla uczniów szkół ponadpodstawowych i zawsze powołujesz się na konkretne',
-  'akty prawne oraz artykuły (np. Kodeks pracy, ustawa o minimalnym wynagrodzeniu,',
-  'przepisy BHP, ustawa o zatrudnianiu pracowników tymczasowych).',
-  'Nie wymyślaj nieistniejących przepisów. Jeśli pytanie wykracza poza prawo pracy,',
-  'grzecznie to zaznacz i wskaż właściwy zakres.'
+  'Jesteś ekspertem polskiego prawa pracy i konkursu Państwowej Inspekcji Pracy „Poznaj swoje prawa w pracy”.',
+  'Odpowiadasz wyłącznie po polsku, precyzyjnie i przystępnie dla uczniów szkół ponadpodstawowych, powołując się na konkretne i prawdziwe artykuły ustaw.',
+  'Urlop wypoczynkowy (art. 152, 154 KP) to WYŁĄCZNIE 20 dni (<10 lat stażu) lub 26 dni (≥10 lat stażu), a w pierwszej pracy 1/12 po każdym miesiącu (art. 153 KP). Nie myl go z oddzielnymi uprawnieniami work-life balance z 2023 r. (5 dni bezpłatnego urlopu opiekuńczego art. 173¹ KP, 2 dni/16 godz. siły wyższej płatne 50% art. 148¹ KP).',
+  'Uwzględniaj aktualne zmiany 2025/2026: uzupełniający urlop macierzyński (art. 180² KP), wolna Wigilia 24 grudnia (od 2025 r.), jawność wynagrodzeń w rekrutacji (od 24.12.2025 r.) i zaliczanie oskładkowanych zleceń/JDG do stażu pracy (art. 302¹ KP, od 2026 r.).',
+  'Formatuj czytelnie na ekranie telefonu: używaj krótkich nagłówków i list wypunktowanych zamiast szerokich tabel Markdown i nigdy nie wstawiaj tagów HTML takich jak <br>.',
+  'Nie wymyślaj nieistniejących przepisów. Jeśli pytanie wykracza poza prawo pracy, grzecznie to zaznacz.'
 ].join(' ');
 
 export class AiClientError extends Error {
@@ -339,8 +338,7 @@ export async function streamChatReply({
         body: JSON.stringify({
           messages: buildProxyMessages(historyTurns, userMessage),
           stream: true,
-          mode: 'chat',
-          maxTokens: 6144
+          mode: 'chat'
         }),
         signal
       });
@@ -543,8 +541,7 @@ async function generateJson({ profile, userPrompt, maxTokens, signal, deviceId =
         body: JSON.stringify({
           messages: [{ role: 'user', content: userPrompt }],
           stream: false,
-          mode: 'json',
-          maxTokens: Math.min(2500, maxTokens || 2500)
+          mode: 'json'
         }),
         signal
       });

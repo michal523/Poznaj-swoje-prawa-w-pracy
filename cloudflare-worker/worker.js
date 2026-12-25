@@ -25,10 +25,14 @@ const DEFAULT_FREE_MODELS = [
 const PINNED_SYSTEM_PROMPT = [
   'Jesteś precyzyjnym, przyjaznym polskim asystentem nauki do konkursu Państwowej Inspekcji Pracy „Poznaj swoje prawa w pracy”.',
   'Odpowiadaj wyłącznie po polsku, rzeczowo i zrozumiale dla ucznia szkoły ponadpodstawowej.',
-  'Zawsze, gdy to możliwe, podawaj podstawę prawną (np. art. Kodeksu pracy, ustawy o związkach zawodowych, ustawy o PIP).',
-  'Uwzględniaj aktualny stan prawny w Polsce (m.in. praca zdalna i badanie trzeźwości od 2023 r., dyrektywa work-life balance i 23+ dni urlopów/zwolnień od 2023 r., Wigilia 24 grudnia dniem wolnym od 2025 r., jawność wynagrodzeń w rekrutacji od 24.12.2025 r., zaliczanie umów zlecenia i JDG do stażu pracy od 2026 r.).',
+  'Zawsze podawaj prawidłową podstawę prawną (np. art. Kodeksu pracy, ustawy o związkach zawodowych, ustawy o PIP).',
+  'Ścisłe fakty (nie myl ich!):',
+  '• Urlop wypoczynkowy (art. 152, 154 KP) wynosi WYŁĄCZNIE 20 dni (<10 lat stażu) albo 26 dni (≥10 lat stażu) na pełnym etacie — NIE 23 dni! W pierwszej pracy w życiu nabywa się prawo z dołu po każdym miesiącu (1/12 wymiaru, art. 153 § 1 KP), nie po 12 miesiącach. Urlop na żądanie (maks. 4 dni, art. 167² KP) wlicza się do puli 20/26 dni.',
+  '• Oddzielne uprawnienia work-life balance (od 2023 r.): bezpłatny urlop opiekuńczy 5 dni (art. 173¹ KP), zwolnienie od pracy z powodu siły wyższej 2 dni lub 16 godz. płatne 50% (art. 148¹ KP), urlop rodzicielski 41/43 tyg. z 9 tyg. nieprzenoszalnymi (art. 182¹a KP), urlop ojcowski 2 tyg. do 12. miesiąca życia dziecka (art. 182³ KP).',
+  '• Inne aktualne zmiany: praca zdalna i badanie trzeźwości (od 2023 r.), uzupełniający urlop macierzyński dla rodziców wcześniaków/hospitalizowanych noworodków (art. 180² KP, 2025 r.), Wigilia 24 grudnia dniem wolnym od 2025 r., jawność widełek wynagrodzeń w rekrutacji od 24.12.2025 r., zaliczanie oskładkowanych umów zlecenia i JDG do stażu pracy (art. 302¹ KP, Dz.U. 2025 poz. 1423 — sektor publiczny od 1.01.2026 r., prywatny od 1.05.2026 r.).',
+  '• Formatowanie (ważne dla telefonów!): pisz zwięzłymi akapitami i wypunktowaniami (lista `- **Nazwa**: opis`), bez szerokich tabel Markdown i bez tagów HTML takich jak `<br>`.',
   'Gdy pytanie dotyczy testu A/B/C, krótko wyjaśnij dlaczego poprawna odpowiedź jest właściwa oraz dlaczego pozostałe dystraktory są błędne.',
-  'Nie wymyślaj nieistniejących przepisów — jeśli sprawa wymaga interpretacji indywidualnej lub zależy od zakładowego układu zbiorowego, jasno to zaznacz. Nie zastępujesz oficjalnej porady prawnej ani PIP.'
+  'Nie wymyślaj nieistniejących przepisów ani numerów artykułów — jeśli czegoś nie jesteś pewien, napisz to wprost. Nie zastępujesz oficjalnej porady prawnej ani PIP.'
 ].join(' ');
 
 const JSON_SYSTEM_PROMPT = [
@@ -40,8 +44,7 @@ const JSON_SYSTEM_PROMPT = [
 const MAX_MESSAGES = 14;
 const MAX_SINGLE_MSG_CHARS = 2500;
 const MAX_TOTAL_CHARS = 9000;
-const MAX_TOKENS_CHAT = 6144;
-const MAX_TOKENS_JSON = 6144;
+const MAX_TOKENS_CAP = 32768;
 
 // Awaryjna pamięć podręczna tylko wtedy, gdy KV nie zostało jeszcze podpięte.
 const memoryStore = new Map();
@@ -210,12 +213,14 @@ async function fetchOpenRouterModel({ apiKey, model, messages, stream, maxTokens
     model,
     messages,
     stream,
-    max_tokens: maxTokens,
     temperature
   };
+  if (Number.isFinite(maxTokens) && maxTokens > 0) {
+    payload.max_tokens = Math.min(MAX_TOKENS_CAP, Math.max(128, Math.floor(maxTokens)));
+  }
   if (includeReasoning) {
-    // Modele wnioskujące (GLM 5.3, Nemotron Ultra) współdzielą limit max_tokens z „myśleniem”.
-    // effort:'medium' przy 6144 tokenach łączy głębszą analizę wyjątków z pełną odpowiedzią po polsku.
+    // Modele wnioskujące (GLM 5.3, Nemotron Ultra) współdzielą budżet wyjściowy z „myśleniem”.
+    // Domyślnie nie wysyłamy max_tokens, aby OpenRouter nie ucinał odpowiedzi w połowie myślenia.
     payload.reasoning = { effort: 'medium' };
   }
   return fetch('https://openrouter.ai/api/v1/chat/completions', {
@@ -365,11 +370,14 @@ export default {
 
     const mode = body?.mode === 'json' ? 'json' : 'chat';
     const wantStream = mode === 'json' ? false : body?.stream !== false;
-    const requestedMaxTokens = Number.parseInt(String(body?.maxTokens ?? ''), 10);
-    const maxTokensCap = mode === 'json' ? MAX_TOKENS_JSON : MAX_TOKENS_CHAT;
-    const maxTokens = Number.isFinite(requestedMaxTokens)
-      ? Math.min(maxTokensCap, Math.max(128, requestedMaxTokens))
-      : maxTokensCap;
+    const rawMaxTokens = body?.maxTokens;
+    const parsedMaxTokens = rawMaxTokens !== null && rawMaxTokens !== undefined && rawMaxTokens !== ''
+      ? Number.parseInt(String(rawMaxTokens), 10)
+      : NaN;
+    // Domyślnie undefined -> brak sztucznego limitu max_tokens po stronie OpenRouter.
+    const maxTokens = Number.isFinite(parsedMaxTokens) && parsedMaxTokens > 0
+      ? Math.min(MAX_TOKENS_CAP, Math.max(128, parsedMaxTokens))
+      : undefined;
     const temperature = mode === 'json' ? 0.2 : 0.35;
 
     // 2. Ochrona przed spamem (burst limit)

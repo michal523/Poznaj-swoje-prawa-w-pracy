@@ -1986,23 +1986,26 @@
     "title": "Urlop wypoczynkowy: wymiar 20/26 dni i staż urlopowy (2026)",
     "subtitle": "Prawo do urlopu, wliczanie nauki (art. 155 KP), reforma stażu pracy 2026 (zlecenie i JDG), proporcjonalność, etat, sobota i choroba",
     "readingMinutes": 11,
-    "legalBasis": "Art. 152, 154, 155, 155¹–155², 158, 165–166 KP; Ustawa z 26.09.2025 r. (Dz.U. 2025 poz. 1423)",
+    "legalBasis": "Art. 152, 153, 154, 154¹–154², 155, 155¹–155³, 158, 165–166 KP; Ustawa z 26.09.2025 r. (Dz.U. 2025 poz. 1423)",
     "overview": "Coroczny, nieprzerwany i płatny urlop wypoczynkowy to jedno z najważniejszych praw pracownika. Nie zależy od rodzaju wykonywanej pracy, a jedynie od stażu pracy (do którego od 2026 r. wlicza się również zlecenia i JDG ze składkami ZUS!) oraz wymiaru etatu.",
     "sections": [
       {
         "title": "Prawo, wymiar 20/26 dni i zakaz zrzeczenia się (art. 152 i 154 KP)",
         "body": "Urlop wypoczynkowy przysługuje wyłącznie pracownikowi (niezależnie od rodzaju wykonywanej pracy). Jest urlopem PŁATNYM i pracownik NIE może zrzec się prawa do niego!",
         "bullets": [
+          "Pierwsza praca w życiu (art. 153 § 1 KP): pracownik nabywa prawo do urlopu z upływem każdego miesiąca pracy w wymiarze 1/12 rocznego wymiaru (np. po 1 miesiącu przy 20 dniach = 1,66 dnia; NIE trzeba czekać 12 miesięcy!).",
           "Staż krótszy niż 10 lat → 20 dni (pełny etat).",
           "Staż co najmniej 10 lat → 26 dni (pełny etat).",
           "Niepełny etat (art. 154 § 2 KP): urlop ustala się proporcjonalnie do wymiaru etatu, a niepełny dzień zaokrągla w górę do pełnego dnia (np. 1/2 etatu przy 26 dniach = 13 dni).",
-          "Urlop uzupełniający (art. 158 KP): przysługuje pracownikowi, który wykorzystał już urlop za dany rok, a następnie w tym samym roku uzyskał prawo do urlopu w wyższym wymiarze (np. ukończył 10 lat stażu — dostaje +6 dni!)."
+          "Urlop uzupełniający (art. 158 KP): przysługuje pracownikowi, który wykorzystał już urlop za dany rok, a następnie w tym samym roku uzyskał prawo do urlopu w wyższym wymiarze (np. ukończył 10 lat stażu — dostaje +6 dni!).",
+          "Przeliczanie na godziny (art. 154² § 2–3 KP): 1 dzień urlopu odpowiada 8 godzinom pracy (dla pracownika o umiarkowanym lub znacznym stopniu niepełnosprawności — 7 godzinom)."
         ]
       },
       {
         "title": "Wliczanie okresów nauki (art. 155 KP) oraz NOWY STAŻ PRACY 2026",
         "body": "Do stażu urlopowego wlicza się ukończoną szkołę (bez sumowania różnych szkół — liczy się tylko najwyższa ukończona!). Jeśli pracownik jednocześnie studiował i pracował, wybiera się wariant korzystniejszy.",
         "bullets": [
+          "Poprzednie zatrudnienie (art. 154¹ § 1 KP): do okresu pracy wlicza się wszystkie poprzednie zakończone okresy zatrudnienia — bez względu na przerwy i sposób ustania stosunku pracy.",
           "Zasadnicza / branżowa I stopnia: 3 lata.",
           "Średnia szkoła ogólnokształcąca (liceum): 4 lata.",
           "Średnia szkoła zawodowa (technikum): 5 lat.",
@@ -2016,7 +2019,8 @@
         "body": "Przy ustalaniu urlopu proporcjonalnego (art. 155²ᵃ KP) niepełny kalendarzowy miesiąc pracy zaokrągla się w górę do pełnego miesiąca. Urlop udziela się w dni robocze zgodnie z grafikiem — także w SOBOTĘ, jeżeli sobota jest dla pracownika dniem pracy!",
         "bullets": [
           "Okresy obniżające wymiar urlopu (trwające co najmniej 1 miesiąc): urlop bezpłatny, służba wojskowa, tymczasowe aresztowanie, odbywanie kary pozbawienia wolności, nieusprawiedliwiona nieobecność (art. 155² KP).",
-          "Choroba w trakcie urlopu (art. 166 KP): przerywa urlop! Pracodawca musi udzielić niewykorzystanej części w terminie późniejszym."
+          "Choroba w trakcie urlopu (art. 166 KP): przerywa urlop! Pracodawca musi udzielić niewykorzystanej części w terminie późniejszym.",
+          "Zaokrąglanie i limit roczny (art. 155¹ § 2 i 155³ § 1 KP): niepełny dzień urlopu proporcjonalnego zaokrągla się w górę do pełnego dnia; łączny wymiar u kilku pracodawców w jednym roku nie może przekroczyć 20 lub 26 dni."
         ]
       }
     ],
@@ -2036,6 +2040,10 @@
       {
         "label": "Obniżenie urlopu — próg nieobecności",
         "value": "co najmniej 1 miesiąc"
+      },
+      {
+        "label": "Pierwsza praca (art. 153 KP)",
+        "value": "1/12 po każdym miesiącu"
       }
     ],
     "comparisonTable": {
@@ -2074,6 +2082,7 @@
       ]
     },
     "exceptions": [
+      "Pułapka: w pierwszej pracy w życiu nie czeka się 12 miesięcy ani nie dostaje „23 dni” — urlop wypoczynkowy to 20 lub 26 dni, a w pierwszej pracy nalicza się 1/12 po każdym pełnym miesiącu!",
       "Okresów nauki NIE sumuje się: liceum (4) + studia (8) to razem 8 lat, a nie 12!",
       "Urlop bezpłatny krótszy niż 1 miesiąc (np. 20 dni) NIE obniża urlopu wypoczynkowego.",
       "Jeśli pracownik ma w grafiku pracującą sobotę, można udzielić mu na nią urlopu — 1 dzień urlopu = 8 godzin (lub tyle, ile miał przepracować)."
@@ -2121,9 +2130,18 @@
     "title": "Udzielanie urlopu, zaległy (30 września) i ekwiwalent",
     "subtitle": "Podział na części (14 dni kal.), urlop na wypowiedzeniu, odwołanie z urlopu, przeniesienie po macierzyńskim, ekwiwalent i przedawnienie",
     "readingMinutes": 9,
-    "legalBasis": "Art. 162, 165, 167, 167¹, 168, 171, 172, 291 KP",
+    "legalBasis": "Art. 161–165, 167–168, 171–172, 291 KP",
     "overview": "Urlop ma służyć faktycznej regeneracji — dlatego prawo zabrania wypłacania ekwiwalentu w trakcie trwania umowy oraz wymaga, by przynajmniej raz w roku odpoczywać nieprzerwanie przez 14 dni kalendarzowych.",
     "sections": [
+      {
+        "title": "Plan urlopów (art. 163 KP) i przesunięcie terminu (art. 164–165 KP)",
+        "body": "Co do zasady urlopy powinny być udzielane zgodnie z planem urlopów. Pracodawca NIE ustala planu urlopów, gdy nie działa u niego zakładowa organizacja związkowa albo gdy związki wyraziły zgodę — wtedy termin ustala się po porozumieniu z pracownikiem.",
+        "bullets": [
+          "Wiążący wniosek (art. 163 § 3 KP): pracodawca musi udzielić urlopu bezpośrednio po urlopie macierzyńskim, rodzicielskim lub ojcowskim na wniosek pracownika.",
+          "Przesunięcie terminu (art. 164 KP): możliwe na wniosek pracownika umotywowany ważnymi przyczynami albo ze względu na szczególne potrzeby pracodawcy.",
+          "Obowiązkowe przesunięcie (art. 165 KP): gdy pracownik nie może rozpocząć urlopu z przyczyn usprawiedliwiających nieobecność (np. choroba, urlop macierzyński, powołanie do służby)."
+        ]
+      },
       {
         "title": "Podział urlopu, wynagrodzenie i zaległy urlop",
         "body": "Na wniosek pracownika urlop może być podzielony na części — jednak co najmniej jedna część wypoczynku powinna trwać nie mniej niż 14 kolejnych dni kalendarzowych (wliczając weekendy i święta!).",
@@ -2146,7 +2164,8 @@
         "title": "Ekwiwalent pieniężny za niewykorzystany urlop (art. 171 KP)",
         "body": "Ekwiwalent przysługuje WYŁĄCZNIE w przypadku rozwiązania lub wygaśnięcia stosunku pracy. W trakcie trwania zatrudnienia wypłata ekwiwalentu „zamiast urlopu” jest zabroniona!",
         "bullets": [
-          "Sposób rozwiązania umowy (np. dyscyplinarka, porozumienie, wypowiedzenie) ani przyczyna rozwiązania NIE mają żadnego wpływu na prawo do ekwiwalentu ani na nabycie urlopu u kolejnego pracodawcy."
+          "Sposób rozwiązania umowy (np. dyscyplinarka, porozumienie, wypowiedzenie) ani przyczyna rozwiązania NIE mają żadnego wpływu na prawo do ekwiwalentu ani na nabycie urlopu u kolejnego pracodawcy.",
+          "Wyjątek (art. 171 § 3 KP): pracodawca nie ma obowiązku wypłaty ekwiwalentu, gdy strony bezpośrednio po rozwiązaniu umowy zawierają kolejną umowę o pracę i postanawiają wykorzystać urlop w trakcie kolejnego zatrudnienia."
         ]
       }
     ],
@@ -2245,7 +2264,8 @@
         "body": "To nie są dodatkowe dni — to maksymalnie 4 dni w roku kalendarzowym wydzielone z puli urlopu wypoczynkowego (20 lub 26 dni). Pracownik zgłasza żądanie najpóźniej w dniu rozpoczęcia urlopu (przed rozpoczęciem pracy według swojego grafiku).",
         "bullets": [
           "Łączny wymiar w roku nie może przekroczyć 4 dni — niezależnie od liczby pracodawców, u których pracownik pracował w tym roku!",
-          "Niewykorzystane dni na żądanie nie przechodzą na kolejny rok jako „na żądanie” (stają się zwykłym urlopem zaległym)."
+          "Niewykorzystane dni na żądanie nie przechodzą na kolejny rok jako „na żądanie” (stają się zwykłym urlopem zaległym).",
+          "Czy pracodawca może odmówić? Wyjątkowo tak — w razie szczególnych, nadzwyczajnych okoliczności zagrażających interesowi zakładu (orzecznictwo SN); pracownik nie może samowolnie przestać pracować przed uzyskaniem zgody."
         ]
       },
       {
@@ -2260,7 +2280,8 @@
         "body": "Płatne zwolnienia od pracy związane z ważnymi wydarzeniami rodzinnymi (musi zachodzić związek czasowy i celowy):",
         "bullets": [
           "2 dni: ślub pracownika, urodzenie się jego dziecka, zgon i pogrzeb małżonka, dziecka, ojca, matki, OJCZYMA lub MACOCHY.",
-          "1 dzień: ŚLUB DZIECKA pracownika, zgon i pogrzeb siostry, brata, teściowej, teścia, babki, dziadka albo innej osoby pozostającej na utrzymaniu pracownika lub pod jego bezpośrednią opieką."
+          "1 dzień: ŚLUB DZIECKA pracownika, zgon i pogrzeb siostry, brata, teściowej, teścia, babki, dziadka albo innej osoby pozostającej na utrzymaniu pracownika lub pod jego bezpośrednią opieką.",
+          "Honorowy dawca krwi (ustawa o publicznej służbie krwi): płatne 2 dni wolne — dzień oddania krwi/składników oraz dzień następny (w okresie obowiązywania przepisów z 2023 r.)."
         ]
       },
       {
@@ -2641,6 +2662,15 @@
           "Zgłoszenia dokonuje się na formularzu ZUS ZUA (pełne ubezpieczenia).",
           "Termin 7 dni obowiązuje również przy wyrejestrowaniu pracownika po ustaniu zatrudnienia (ZUS ZWUA)."
         ]
+      },
+      {
+        "title": "Sankcje za nielegalne zatrudnienie i organy kontrolne",
+        "body": "Nielegalne zatrudnienie i nieprawidłowe zgłoszenie do ubezpieczeń podlegają wysokim karom nakładanym przez Państwową Inspekcję Pracy (PIP), Zakład Ubezpieczeń Społecznych (ZUS) oraz Krajową Administrację Skarbową (KAS).",
+        "bullets": [
+          "Brak pisemnego potwierdzenia umowy przed dopuszczeniem do pracy (art. 281 § 1 pkt 2 KP): grzywna od 1 000 zł do 30 000 zł.",
+          "Zawieranie umowy cywilnoprawnej zamiast umowy o pracę (art. 281 § 1 pkt 1 KP): grzywna od 1 000 zł do 30 000 zł.",
+          "Brak zgłoszenia lub nieterminowe zgłoszenie do ZUS (art. 98 ust. 1 ustawy o systemie ubezpieczeń społecznych): kara grzywny do 5 000 zł oraz obowiązek opłacenia zaległych składek wraz z odsetkami."
+        ]
       }
     ],
     "numbers": [
@@ -2655,6 +2685,10 @@
       {
         "label": "Potwierdzenie umowy na piśmie",
         "value": "przed dopuszczeniem do pracy"
+      },
+      {
+        "label": "Grzywna PIP (brak umowy pisemnej)",
+        "value": "1 000 – 30 000 zł"
       }
     ],
     "comparisonTable": {
@@ -3059,6 +3093,15 @@
           "Do 12 miesięcy: obowiązuje minimalny rdzeń warunków kraju przyjmującego (m.in. płaca, czas pracy, BHP, urlopy).",
           "Po 12 miesiącach (możliwość wydłużenia do 18 miesięcy po złożeniu umotywowanego powiadomienia do inspekcji pracy): trzeba stosować niemal pełen zakres prawa pracy kraju przyjmującego (poza zasadami zawierania i rozwiązywania umów)."
         ]
+      },
+      {
+        "title": "Minimalny rdzeń warunków, dokumentacja i sankcje",
+        "body": "Pracodawca delegujący musi zapewnić pracownikowi przynajmniej minimalne standardy kraju przyjmującego oraz współpracować z inspekcją pracy.",
+        "bullets": [
+          "Minimalny rdzeń (art. 4 ust. 2 ustawy o delegowaniu): normy i wymiar czasu pracy oraz odpoczynku, wymiar urlopu wypoczynkowego, wynagrodzenie (z dodatkiem za nadgodziny), BHP, ochrona kobiet w ciąży/po porodzie i młodocianych, równe traktowanie i zakaz dyskryminacji.",
+          "Osoba kontaktowa i dokumentacja: pracodawca wyznacza osobę upoważnioną do kontaktów z PIP i przechowuje dokumentację delegowania przez cały okres delegowania oraz 2 lata po jego zakończeniu (5 dni roboczych na udostępnienie).",
+          "Sankcje: brak wymaganego oświadczenia do PIP lub nieprzechowywanie dokumentacji podlega karze grzywny od 1 000 zł do 30 000 zł."
+        ]
       }
     ],
     "numbers": [
@@ -3073,6 +3116,10 @@
       {
         "label": "Progi rozszerzonej ochrony UE",
         "value": "12 mies. (do 18 z powiad.)"
+      },
+      {
+        "label": "Przechowywanie dokumentów po delegowaniu",
+        "value": "2 lata (+ 5 dni na żądanie PIP)"
       }
     ],
     "comparisonTable": {
@@ -4728,7 +4775,8 @@
           "Część B: nawiązanie i przebieg zatrudnienia (umowa o pracę, informacja 7 dni, szkolenia BHP, badania okresowe/kontrolne, praca zdalna).",
           "Część C: ustanie zatrudnienia (wypowiedzenie, rozwiązanie, kopia świadectwa pracy).",
           "Część D: odpisy zawiadomień o karach porządkowych (usuwane po roku nienagannej pracy!).",
-          "Część E: dokumenty związane z kontrolą trzeźwości lub obecności środków działających podobnie do alkoholu (dodana w 2023 r.!)."
+          "Część E: dokumenty związane z kontrolą trzeźwości lub obecności środków działających podobnie do alkoholu (dodana w 2023 r.!).",
+          "Okres przechowywania akt (art. 94 pkt 9b KP): 10 lat od końca roku kalendarzowego, w którym ustał stosunek pracy (dla zatrudnionych od 1.01.2019 r. oraz dla 1999–2018 po złożeniu ZUS OSW i raportów RIA) albo 50 lat (dla zatrudnionych przed 1999 r. oraz 1999–2018 bez RIA)."
         ]
       },
       {
@@ -4756,6 +4804,10 @@
       {
         "label": "Limit — szkoda nieumyślna (art. 119)",
         "value": "maks. 3-mies. pensja"
+      },
+      {
+        "label": "Przechowywanie akt (od 2019 r. / starsze)",
+        "value": "10 lat / 50 lat"
       }
     ],
     "comparisonTable": {
