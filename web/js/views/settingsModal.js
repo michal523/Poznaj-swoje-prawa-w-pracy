@@ -1,12 +1,17 @@
 import { AI_PROVIDERS, providerById } from '../catalog.js';
+import { BYOK_PROVIDER_LINKS } from '../config.js';
 import { validateBaseUrl } from '../aiClient.js';
+import { formatTimeUntil } from './quotaUi.js';
 import { clear, h, svgIcon, ICONS, showToast } from '../dom.js';
 
 export function openSettingsModal({ store, onClose }) {
   const modalRoot = document.getElementById('modal-root');
   if (!modalRoot) return;
 
-  let showAddForm = store.getAiProfiles().length === 0;
+  let showAddForm = store.getAiProfiles().length === 0 && !store.isPublicFreeConfigured();
+  let showProxyConfig = false;
+  let proxyDraft = store.customProxyUrl || '';
+  let proxyError = '';
   let editingId = null;
   let selectedProvider = AI_PROVIDERS[0].id;
   let name = '';
@@ -16,12 +21,21 @@ export function openSettingsModal({ store, onClose }) {
   let showKey = false;
   let formError = '';
 
+  function onKeydown(e) {
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      close();
+    }
+  }
+
   function close() {
+    document.removeEventListener('keydown', onKeydown);
     modalRoot.hidden = true;
     clear(modalRoot);
     if (onClose) onClose();
   }
 
+  document.addEventListener('keydown', onKeydown);
   modalRoot.onclick = (e) => {
     if (e.target === modalRoot) close();
   };
@@ -55,7 +69,133 @@ export function openSettingsModal({ store, onClose }) {
     clear(modalRoot);
     const profiles = store.getAiProfiles();
     const activeId = store.getActiveAiProfile()?.id || null;
+    const isFreeConfigured = store.isPublicFreeConfigured();
+    const isFreeActive = store.isUsingPublicFree();
+    const quota = store.getQuotaState();
     const prov = providerById(selectedProvider);
+
+    const freeSubtitle = !isFreeConfigured
+      ? 'Proxy Cloudflare nie jest jeszcze podłączone (właściciel może wkleić adres poniżej lub w web/js/config.js).'
+      : quota.updatedAt > 0
+        ? `GLM 5.3 Free / Nemotron Ultra Free / openrouter/free • zostało ${quota.remaining}/${quota.limit}${quota.resetAt > Date.now() ? ` • odnowienie ${formatTimeUntil(quota.resetAt)}` : ''}`
+        : `GLM 5.3 Free / Nemotron Ultra Free / openrouter/free • limit ${quota.limit} pytań / 6 godz.`;
+
+    const publicFreeCard = h(
+      'div',
+      { className: `public-free-card${isFreeActive ? ' active' : ''}` },
+      h(
+        'div',
+        {
+          className: 'public-free-main',
+          onClick: () => {
+            if (!isFreeConfigured) {
+              showProxyConfig = true;
+              render();
+              return;
+            }
+            store.selectPublicFreeMode();
+            showToast('Przełączono na wbudowane darmowe AI (OpenRouter Free).');
+            render();
+          }
+        },
+        h('input', {
+          type: 'radio',
+          name: 'activeAiProfile',
+          checked: isFreeActive,
+          disabled: !isFreeConfigured,
+          'aria-label': 'Wybierz wbudowane darmowe AI',
+          onChange: () => {
+            if (isFreeConfigured) {
+              store.selectPublicFreeMode();
+              render();
+            }
+          }
+        }),
+        h(
+          'div',
+          { className: 'profile-info' },
+          h(
+            'div',
+            { style: { display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' } },
+            h('strong', null, 'Wbudowane darmowe AI (OpenRouter Free)'),
+            h(
+              'span',
+              { className: `badge ${isFreeConfigured ? 'badge-user' : ''}` },
+              isFreeConfigured ? 'Bez klucza' : 'Niepodłączone'
+            )
+          ),
+          h('span', null, freeSubtitle)
+        )
+      ),
+      h(
+        'div',
+        { className: 'public-free-actions' },
+        h(
+          'button',
+          {
+            type: 'button',
+            className: 'btn btn-ghost btn-sm',
+            onClick: () => {
+              showProxyConfig = !showProxyConfig;
+              proxyError = '';
+              render();
+            }
+          },
+          showProxyConfig ? 'Ukryj adres proxy' : isFreeConfigured ? 'Zmień adres proxy' : 'Podłącz adres proxy'
+        )
+      ),
+      showProxyConfig
+        ? h(
+            'div',
+            { className: 'proxy-config-box' },
+            h('label', { style: { fontSize: '12px', fontWeight: '600', color: 'var(--ink-muted)' } }, 'Adres Cloudflare Worker (https://...workers.dev)'),
+            h(
+              'div',
+              { style: { display: 'flex', gap: '8px', flexWrap: 'wrap', marginTop: '6px' } },
+              h('input', {
+                type: 'url',
+                className: 'input',
+                style: { flex: '1 1 220px' },
+                placeholder: 'https://atlas-prawa-ai-proxy.twoja-nazwa.workers.dev',
+                value: proxyDraft,
+                onInput: (e) => { proxyDraft = e.target.value; }
+              }),
+              h(
+                'button',
+                {
+                  type: 'button',
+                  className: 'btn btn-primary btn-sm',
+                  onClick: () => {
+                    const raw = proxyDraft.trim();
+                    if (!raw) {
+                      store.setCustomProxyUrl('');
+                      proxyError = '';
+                      showProxyConfig = false;
+                      showToast('Usunięto własny adres proxy.');
+                      render();
+                      return;
+                    }
+                    try {
+                      const clean = validateBaseUrl(raw);
+                      store.setCustomProxyUrl(clean);
+                      store.selectPublicFreeMode();
+                      proxyError = '';
+                      showProxyConfig = false;
+                      showToast('Zapisano adres Cloudflare Worker proxy.');
+                      render();
+                    } catch (err) {
+                      proxyError = err.message || 'Niepoprawny adres URL.';
+                      render();
+                    }
+                  }
+                },
+                'Zapisz'
+              )
+            ),
+            proxyError ? h('div', { className: 'error-banner', style: { marginTop: '6px' } }, proxyError) : null
+          )
+        : null
+    );
 
     const card = h(
       'div',
@@ -71,25 +211,25 @@ export function openSettingsModal({ store, onClose }) {
           h(
             'p',
             { style: { fontSize: '13px', color: 'var(--ink-muted)', marginTop: '4px' } },
-            'Każda osoba wpisuje własny klucz API. Klucz zapisuje się wyłącznie w pamięci tej przeglądarki i nie jest nigdy wysyłany na serwer strony ani do kopii zapasowej.'
+            'Domyślne AI działa bez klucza przez bezpieczne proxy z limitem na urządzenie. Własne klucze API zapisują się wyłącznie w pamięci tej przeglądarki i nie trafiają nigdy do kopii zapasowej.'
           )
         ),
         h(
           'button',
           {
             type: 'button',
-            className: 'ghost-icon-btn',
-            style: { flex: 'none', width: '40px', height: '40px' },
+            className: 'ghost-icon-btn byok-close-btn',
             'aria-label': 'Zamknij okno',
             onClick: close
           },
           svgIcon(ICONS.close)
         )
       ),
+      publicFreeCard,
       h(
         'div',
-        { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px', gap: '8px', flexWrap: 'wrap' } },
-        h('strong', { style: { fontSize: '13px', letterSpacing: '0.06em', color: 'var(--secondary)' } }, `ZAPISANE PROFILE API (${profiles.length})`),
+        { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', margin: '16px 0 10px', gap: '8px', flexWrap: 'wrap' } },
+        h('strong', { style: { fontSize: '13px', letterSpacing: '0.06em', color: 'var(--secondary)' } }, `WŁASNE PROFILE API — BYOK (${profiles.length})`),
         h(
           'button',
           {
@@ -105,7 +245,7 @@ export function openSettingsModal({ store, onClose }) {
               render();
             }
           },
-          showAddForm ? 'Ukryj formularz' : '+ Dodaj nowe API'
+          showAddForm ? 'Ukryj formularz' : '+ Dodaj własny klucz'
         )
       ),
       profiles.length
@@ -209,6 +349,22 @@ export function openSettingsModal({ store, onClose }) {
               )
             ),
             h('p', { style: { fontSize: '12.5px', color: 'var(--ink-muted)' } }, prov.note),
+            (() => {
+              const linkInfo = BYOK_PROVIDER_LINKS.find((l) => l.providerId === selectedProvider);
+              if (!linkInfo) return null;
+              return h(
+                'a',
+                {
+                  href: linkInfo.url,
+                  target: '_blank',
+                  rel: 'noopener noreferrer',
+                  className: 'lesson-source-link',
+                  style: { alignSelf: 'flex-start' }
+                },
+                `Otwórz panel kluczy: ${linkInfo.name}`,
+                svgIcon(ICONS.external)
+              );
+            })(),
             h(
               'div',
               { className: 'form-row' },

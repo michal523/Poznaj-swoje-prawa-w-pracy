@@ -6,6 +6,8 @@ import { createQuizView } from './views/quizView.js';
 import { createFlashcardView } from './views/flashcardView.js';
 import { createAssistantView } from './views/assistantView.js';
 import { openSettingsModal } from './views/settingsModal.js';
+import { openByokGuideModal } from './views/quotaUi.js';
+import { fetchPublicQuota } from './aiClient.js';
 
 const TABS = [
   { id: 'course', label: 'Kurs', icon: ICONS.course },
@@ -72,6 +74,21 @@ async function bootstrap() {
     });
   }
 
+  function showByokGuide({ reason = 'INFO', quota = null } = {}) {
+    openByokGuideModal({
+      store,
+      quota,
+      reason,
+      onClose: () => {
+        updateSidebarChrome();
+        refreshCurrentView();
+      },
+      onUseOffline: () => {
+        switchTab('course');
+      }
+    });
+  }
+
   function updateSidebarChrome() {
     const stats = store.getStats();
     const pct = stats.totalOfficial ? Math.round((stats.mastered / stats.totalOfficial) * 100) : 0;
@@ -91,10 +108,10 @@ async function bootstrap() {
       );
     }
 
-    const activeProfile = store.getActiveAiProfile();
+    const effectiveProfile = store.getEffectiveAiProfile();
     if (sidebarModelLabel) sidebarModelLabel.textContent = store.getActiveModelLabel();
     const dot = sidebarModelBtn?.querySelector('.model-dot');
-    if (dot) dot.classList.toggle('ready', Boolean(activeProfile));
+    if (dot) dot.classList.toggle('ready', Boolean(effectiveProfile));
 
     if (desktopNavEl) {
       clear(desktopNavEl);
@@ -191,7 +208,7 @@ async function bootstrap() {
 
     store.setSeedData(questions, articles, lessons);
 
-    const quizView = createQuizView({ store, onOpenSettings: showSettings });
+    const quizView = createQuizView({ store, onOpenSettings: showSettings, onOpenByokGuide: showByokGuide });
     const courseView = createCourseView({
       store,
       onStartLessonQuiz: (lesson) => {
@@ -202,6 +219,11 @@ async function bootstrap() {
     const assistantView = createAssistantView({
       store,
       onOpenSettings: showSettings,
+      onOpenByokGuide: showByokGuide,
+      onOpenLesson: (lessonId) => {
+        switchTab('course');
+        courseView.openLesson(lessonId);
+      },
       onOpenArticle: (articleId) => {
         switchTab('atlas');
         views.atlas.openDetail(articleId);
@@ -228,7 +250,7 @@ async function bootstrap() {
       },
       onOpenSettings: showSettings
     });
-    const flashcardView = createFlashcardView({ store, onOpenSettings: showSettings });
+    const flashcardView = createFlashcardView({ store, onOpenSettings: showSettings, onOpenByokGuide: showByokGuide });
 
     views = {
       course: courseView,
@@ -244,6 +266,21 @@ async function bootstrap() {
 
     const initialHash = window.location.hash.replace('#', '');
     switchTab(TABS.some((t) => t.id === initialHash) ? initialHash : 'course', true);
+
+    // Bezpieczny odczyt aktualnego limitu bez zużywania zapytania (tylko gdy proxy URL jest ustawiony).
+    if (store.isPublicFreeConfigured()) {
+      fetchPublicQuota({
+        proxyUrl: store.getEffectiveProxyUrl(),
+        deviceId: store.getDeviceId()
+      })
+        .then((q) => {
+          if (q) {
+            store.updateQuotaState(q);
+            refreshCurrentView();
+          }
+        })
+        .catch(() => { /* cicha obsługa w trybie offline */ });
+    }
   } catch (err) {
     clear(mainEl);
     mainEl.appendChild(

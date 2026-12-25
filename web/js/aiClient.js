@@ -2,6 +2,7 @@
 // Supports Gemini API, OpenAI, Groq, OpenRouter, Anthropic Claude, and custom OpenAI-compatible servers.
 
 import { providerById } from './catalog.js';
+import { PUBLIC_FREE_PROVIDER_ID } from './config.js';
 
 const SYSTEM_PROMPT = [
   'Jesteś ekspertem polskiego prawa pracy i konkursu Państwowej Inspekcji Pracy',
@@ -14,11 +15,91 @@ const SYSTEM_PROMPT = [
 ].join(' ');
 
 export class AiClientError extends Error {
-  constructor(message, code = null) {
+  constructor(message, code = null, meta = null) {
     super(message);
     this.name = 'AiClientError';
     this.code = code;
+    this.meta = meta || {};
   }
+}
+
+export function isQuotaLimitError(err) {
+  const code = err?.code;
+  return code === 'DEVICE_LIMIT' || code === 'GLOBAL_LIMIT' || code === 'BURST_LIMIT';
+}
+
+function readProxyQuotaHeaders(headers) {
+  if (!headers || typeof headers.get !== 'function') return null;
+  const limitRaw = headers.get('X-RateLimit-Limit');
+  const remRaw = headers.get('X-RateLimit-Remaining');
+  const resetRaw = headers.get('X-RateLimit-Reset');
+  const winRaw = headers.get('X-Atlas-Quota-Window-Sec');
+  const model = headers.get('X-Atlas-Model') || undefined;
+  const hasAny = limitRaw !== null || remRaw !== null || resetRaw !== null || model !== undefined;
+  if (!hasAny) return null;
+  const resetSec = resetRaw !== null ? Number(resetRaw) : NaN;
+  return {
+    limit: limitRaw !== null ? Number(limitRaw) : undefined,
+    remaining: remRaw !== null ? Number(remRaw) : undefined,
+    resetAt: Number.isFinite(resetSec) && resetSec > 0 ? resetSec * 1000 : undefined,
+    windowSec: winRaw !== null ? Number(winRaw) : undefined,
+    lastModel: model
+  };
+}
+
+function buildProxyMessages(historyTurns, userMessage) {
+  const msgs = [
+    ...historyTurns
+      .filter((t) => t && t.text && String(t.text).trim())
+      .map((t) => ({
+        role: t.role === 'user' ? 'user' : 'assistant',
+        content: String(t.text).trim()
+      })),
+    { role: 'user', content: String(userMessage || '').trim() }
+  ];
+  return msgs.slice(-14);
+}
+
+async function parseProxyError(response, onQuotaUpdate) {
+  const hdrQuota = readProxyQuotaHeaders(response.headers);
+  const raw = await response.text().catch(() => '');
+  let parsed = null;
+  try {
+    parsed = JSON.parse(raw);
+  } catch { /* ignore */ }
+
+  const code = parsed?.code || (response.status === 429 ? 'DEVICE_LIMIT' : response.status);
+  const resetAt = Number(parsed?.resetAt) || hdrQuota?.resetAt || 0;
+  const limit = Number.isFinite(Number(parsed?.limit)) ? Number(parsed.limit) : hdrQuota?.limit;
+  const remaining = Number.isFinite(Number(parsed?.remaining)) ? Number(parsed.remaining) : hdrQuota?.remaining;
+  const windowSec = Number.isFinite(Number(parsed?.windowSec)) ? Number(parsed.windowSec) : hdrQuota?.windowSec;
+  const scope = code === 'GLOBAL_LIMIT' ? 'global' : code === 'BURST_LIMIT' ? 'burst' : 'device';
+
+  if (onQuotaUpdate && (hdrQuota || parsed?.limit !== undefined || parsed?.remaining !== undefined)) {
+    onQuotaUpdate({ limit, remaining, resetAt: resetAt || undefined, windowSec, scope });
+  }
+
+  const msg = parsed?.error || formatAiError(new Error(raw.slice(0, 220)), response.status);
+  return new AiClientError(msg, code, { resetAt, limit, remaining, windowSec, scope, status: response.status });
+}
+
+export async function fetchPublicQuota({ proxyUrl, deviceId, signal }) {
+  const cleanUrl = validateBaseUrl(proxyUrl);
+  const res = await fetch(`${cleanUrl}/v1/quota`, {
+    method: 'GET',
+    headers: { 'X-Device-Id': String(deviceId || 'anon') },
+    signal
+  });
+  if (!res.ok) return null;
+  const data = await res.json().catch(() => null);
+  if (!data) return null;
+  return {
+    limit: Number(data.limit),
+    remaining: Number(data.remaining),
+    resetAt: Number(data.resetAt) || 0,
+    windowSec: Number(data.windowSec) || 21600,
+    scope: 'device'
+  };
 }
 
 export function validateBaseUrl(rawUrl) {
@@ -221,7 +302,96 @@ export function formatAiError(err, statusCode = null) {
   return statusCode ? `Błąd HTTP ${statusCode}: ${raw}` : (raw || 'Nie udało się uzyskać odpowiedzi AI.');
 }
 
-export async function streamChatReply({ profile, historyTurns = [], userMessage, onChunk, signal }) {
+export async function streamChatReply({
+  profile,
+  historyTurns = [],
+  userMessage,
+  onChunk,
+  signal,
+  deviceId = '',
+  onQuotaUpdate = null,
+  onModelResolved = null
+}) {
+  if (!profile) {
+    throw new AiClientError(
+      'Dodaj własny klucz API (np. darmowy Gemini z Google AI Studio) lub skorzystaj z trybu offline.',
+      'NO_PROFILE'
+    );
+  }
+
+  // Wbudowane darmowe AI przez Cloudflare Worker proxy (-> OpenRouter :free)
+  if (profile.providerType === PUBLIC_FREE_PROVIDER_ID || profile.isPublicFree) {
+    if (!profile.baseUrl) {
+      throw new AiClientError(
+        'Wbudowane darmowe AI nie jest jeszcze podłączone do adresu Cloudflare Worker.',
+        'PROXY_UNCONFIGURED'
+      );
+    }
+    const cleanBase = validateBaseUrl(profile.baseUrl);
+    let response;
+    try {
+      response = await fetch(`${cleanBase}/v1/chat`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Device-Id': String(deviceId || 'anon')
+        },
+        body: JSON.stringify({
+          messages: buildProxyMessages(historyTurns, userMessage),
+          stream: true,
+          mode: 'chat',
+          maxTokens: 1400
+        }),
+        signal
+      });
+    } catch (err) {
+      throw new AiClientError(formatAiError(err));
+    }
+
+    if (!response.ok) {
+      throw await parseProxyError(response, onQuotaUpdate);
+    }
+
+    const hdrQuota = readProxyQuotaHeaders(response.headers);
+    if (hdrQuota && onQuotaUpdate) {
+      onQuotaUpdate({ ...hdrQuota, scope: 'device' });
+    }
+    if (hdrQuota?.lastModel && onModelResolved) {
+      onModelResolved(hdrQuota.lastModel);
+    }
+    if (!response.body) {
+      throw new AiClientError('Przeglądarka nie otrzymała strumienia odpowiedzi z proxy AI.');
+    }
+
+    const reader = response.body.getReader();
+    const decoder = new TextDecoder('utf-8');
+    let pending = '';
+    let fullText = '';
+
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      pending += decoder.decode(value, { stream: true });
+      const lines = pending.split(/\r?\n/);
+      pending = lines.pop() || '';
+      for (const line of lines) {
+        if (!line.startsWith('data:')) continue;
+        const payload = line.slice(5).trim();
+        if (!payload || payload === '[DONE]') continue;
+        const delta = extractSseDelta('OPENROUTER', payload);
+        if (delta) {
+          fullText += delta;
+          if (onChunk) onChunk(fullText);
+        }
+      }
+    }
+
+    if (!fullText.trim()) {
+      throw new AiClientError('Darmowy model AI zwrócił pustą odpowiedź. Spróbuj ponownie.');
+    }
+    return fullText;
+  }
+
   const cfg = ensureProfile(profile);
   const req = buildRequest({
     ...cfg,
@@ -307,7 +477,56 @@ export async function streamQuestionExplanation({ profile, question, selectedOpt
   return streamChatReply({ profile, historyTurns: [], userMessage: prompt, onChunk, signal });
 }
 
-async function generateJson({ profile, userPrompt, maxTokens, signal }) {
+async function generateJson({ profile, userPrompt, maxTokens, signal, deviceId = '', onQuotaUpdate = null }) {
+  if (!profile) {
+    throw new AiClientError(
+      'Dodaj własny klucz API lub skorzystaj z wbudowanego darmowego AI.',
+      'NO_PROFILE'
+    );
+  }
+
+  if (profile.providerType === PUBLIC_FREE_PROVIDER_ID || profile.isPublicFree) {
+    if (!profile.baseUrl) {
+      throw new AiClientError('Wbudowane darmowe AI nie ma jeszcze skonfigurowanego adresu proxy.', 'PROXY_UNCONFIGURED');
+    }
+    const cleanBase = validateBaseUrl(profile.baseUrl);
+    let response;
+    try {
+      response = await fetch(`${cleanBase}/v1/chat`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Device-Id': String(deviceId || 'anon')
+        },
+        body: JSON.stringify({
+          messages: [{ role: 'user', content: userPrompt }],
+          stream: false,
+          mode: 'json',
+          maxTokens: Math.min(2500, maxTokens || 2500)
+        }),
+        signal
+      });
+    } catch (err) {
+      throw new AiClientError(formatAiError(err));
+    }
+
+    if (!response.ok) {
+      throw await parseProxyError(response, onQuotaUpdate);
+    }
+
+    const hdrQuota = readProxyQuotaHeaders(response.headers);
+    if (hdrQuota && onQuotaUpdate) {
+      onQuotaUpdate({ ...hdrQuota, scope: 'device' });
+    }
+    const payload = await response.json();
+    const jsonStr = extractJsonObject(payload?.content || '');
+    try {
+      return JSON.parse(jsonStr);
+    } catch {
+      throw new AiClientError('Model AI nie zwrócił poprawnego formatu JSON. Spróbuj ponownie.');
+    }
+  }
+
   const cfg = ensureProfile(profile);
   const isOpenAiCompat = ['OPENAI', 'GROQ', 'OPENROUTER', 'CUSTOM_OPENAI'].includes(cfg.provider.id);
   const makeReq = (jsonMode) =>
@@ -350,7 +569,7 @@ async function generateJson({ profile, userPrompt, maxTokens, signal }) {
   }
 }
 
-export async function generateArticleDraft({ profile, topic, categoryName, signal }) {
+export async function generateArticleDraft({ profile, topic, categoryName, signal, deviceId = '', onQuotaUpdate = null }) {
   const prompt = [
     `Napisz przystępny, merytoryczny artykuł do poradnika „Atlas Prawa Pracy” dla działu: ${categoryName}.`,
     `Temat artykułu: ${topic}.`,
@@ -366,7 +585,7 @@ export async function generateArticleDraft({ profile, topic, categoryName, signa
     '}'
   ].join('\n');
 
-  const obj = await generateJson({ profile, userPrompt: prompt, maxTokens: 4096, signal });
+  const obj = await generateJson({ profile, userPrompt: prompt, maxTokens: 2500, signal, deviceId, onQuotaUpdate });
   return {
     title: String(obj.title || topic).trim(),
     subtitle: String(obj.subtitle || '').trim(),
@@ -379,7 +598,7 @@ export async function generateArticleDraft({ profile, topic, categoryName, signa
   };
 }
 
-export async function generateQuizDraft({ profile, topic, categoryName, questionCount = 5, signal }) {
+export async function generateQuizDraft({ profile, topic, categoryName, questionCount = 5, signal, deviceId = '', onQuotaUpdate = null }) {
   const safeCount = Math.max(3, Math.min(10, Number(questionCount) || 5));
   const prompt = [
     `Wygeneruj zestaw ${safeCount} pytań konkursowych w stylu konkursu PIP „Poznaj swoje prawa w pracy” z działu: ${categoryName}.`,
@@ -403,7 +622,7 @@ export async function generateQuizDraft({ profile, topic, categoryName, question
     '}'
   ].join('\n');
 
-  const obj = await generateJson({ profile, userPrompt: prompt, maxTokens: 8192, signal });
+  const obj = await generateJson({ profile, userPrompt: prompt, maxTokens: 2500, signal, deviceId, onQuotaUpdate });
   const rawQuestions = Array.isArray(obj.questions) ? obj.questions : [];
   if (!rawQuestions.length) {
     throw new AiClientError('Model AI nie wygenerował żadnych pytań testu.');

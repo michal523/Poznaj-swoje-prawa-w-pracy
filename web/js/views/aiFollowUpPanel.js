@@ -1,7 +1,9 @@
 // Reusable XSS-safe offline explanation card + optional multi-turn AI follow-up drawer.
 // Used by both quizView.js and flashcardView.js.
 
-import { streamChatReply, formatAiError } from '../aiClient.js';
+import { streamChatReply, formatAiError, isQuotaLimitError } from '../aiClient.js';
+import { formatFreeModelName } from '../config.js';
+import { renderLowQuotaBanner, openByokGuideModal } from './quotaUi.js';
 import { clear, h, svgIcon, ICONS } from '../dom.js';
 
 const FOLLOW_UP_CHIPS = [
@@ -57,10 +59,19 @@ export function renderOfflineExplanationCard(question, { isCorrect = null, selec
   );
 }
 
-export function createAiFollowUpController({ store, onOpenSettings }) {
+export function createAiFollowUpController({ store, onOpenSettings, onOpenByokGuide = null }) {
   // Per-question conversation threads: { [questionId]: { open, loading, error, draft, turns: [{ role, text }] } }
   const threads = new Map();
   let abortController = null;
+  let lowQuotaDismissed = false;
+
+  function triggerByokGuide(reason, quota = null) {
+    if (onOpenByokGuide) {
+      onOpenByokGuide({ reason, quota });
+    } else {
+      openByokGuideModal({ store, quota, reason });
+    }
+  }
 
   function getThread(questionId) {
     const key = String(questionId);
@@ -106,9 +117,9 @@ export function createAiFollowUpController({ store, onOpenSettings }) {
     const text = String(userText || '').trim();
     if (!text) return;
 
-    const profile = store.getActiveAiProfile();
+    const profile = store.getEffectiveAiProfile();
     if (!profile) {
-      onOpenSettings();
+      triggerByokGuide('PROXY_UNCONFIGURED');
       return;
     }
 
@@ -142,6 +153,9 @@ export function createAiFollowUpController({ store, onOpenSettings }) {
         historyTurns,
         userMessage: payloadMessage,
         signal: abortController.signal,
+        deviceId: store.getDeviceId(),
+        onQuotaUpdate: (q) => store.updateQuotaState(q),
+        onModelResolved: (m) => store.updateQuotaState({ lastModel: m }),
         onChunk: (partial) => {
           assistantTurn.text = partial;
           onUpdate(true);
@@ -152,8 +166,10 @@ export function createAiFollowUpController({ store, onOpenSettings }) {
     } catch (err) {
       if (err?.name !== 'AbortError') {
         thread.error = formatAiError(err);
-        // Remove empty assistant placeholder on hard error
         if (!assistantTurn.text) thread.turns.pop();
+        if (isQuotaLimitError(err)) {
+          triggerByokGuide(err.code, store.getQuotaState());
+        }
       }
     } finally {
       thread.loading = false;
@@ -164,7 +180,9 @@ export function createAiFollowUpController({ store, onOpenSettings }) {
 
   function renderPanel({ question, selectedIndex = null, onUpdate }) {
     const thread = getThread(question.id);
-    const activeProfile = store.getActiveAiProfile();
+    const activeProfile = store.getEffectiveAiProfile();
+    const isFree = Boolean(activeProfile?.isPublicFree);
+    const quota = store.getQuotaState();
     const msgContainer = h('div', { className: 'followup-messages' });
 
     const toggleBtn = h(
@@ -190,7 +208,7 @@ export function createAiFollowUpController({ store, onOpenSettings }) {
       className: 'input followup-input',
       placeholder: activeProfile
         ? 'Zadaj kolejne pytanie do tego zagadnienia…'
-        : 'Dodaj klucz API w ustawieniach, aby dopytać AI',
+        : 'Dodaj własny darmowy klucz API, aby dopytać AI',
       value: thread.draft,
       disabled: thread.loading,
       onInput: (e) => {
@@ -218,6 +236,24 @@ export function createAiFollowUpController({ store, onOpenSettings }) {
     };
     renderTurns();
 
+    const metaLabel = !activeProfile
+      ? 'Wyjaśnienie powyżej działa offline • AI wymaga podłączenia proxy lub własnego klucza'
+      : isFree
+        ? `Darmowe AI • ${quota.lastModel ? formatFreeModelName(quota.lastModel) : 'OpenRouter Free'}${quota.updatedAt > 0 ? ` • zostało ${quota.remaining}/${quota.limit}` : ''}`
+        : `${activeProfile.name} • ${activeProfile.modelId} (pytanie i wyjaśnienie offline dołączone automatycznie)`;
+
+    const lowQuotaBanner = isFree
+      ? renderLowQuotaBanner({
+          quota,
+          dismissed: lowQuotaDismissed,
+          onDismiss: () => {
+            lowQuotaDismissed = true;
+            onUpdate();
+          },
+          onOpenByokGuide: () => triggerByokGuide('INFO', quota)
+        })
+      : null;
+
     const drawer = h(
       'div',
       { className: 'followup-drawer' },
@@ -228,16 +264,10 @@ export function createAiFollowUpController({ store, onOpenSettings }) {
           'div',
           null,
           h('strong', null, 'Dopytaj AI w kontekście tego pytania'),
-          h(
-            'span',
-            { className: 'followup-meta' },
-            activeProfile
-              ? `${activeProfile.name} • ${activeProfile.modelId} (pytanie i wyjaśnienie offline dołączone automatycznie)`
-              : 'Brak aktywnego klucza API (opcjonalne — wyjaśnienie powyżej działa offline)'
-          )
+          h('span', { className: 'followup-meta' }, metaLabel)
         ),
         !activeProfile
-          ? h('button', { type: 'button', className: 'btn btn-secondary btn-sm', onClick: onOpenSettings }, 'Dodaj klucz')
+          ? h('button', { type: 'button', className: 'btn btn-secondary btn-sm', onClick: () => triggerByokGuide('PROXY_UNCONFIGURED') }, 'Dodaj klucz')
           : thread.turns.length
           ? h(
               'button',
@@ -253,6 +283,8 @@ export function createAiFollowUpController({ store, onOpenSettings }) {
               },
               'Wyczyść wątek'
             )
+          : isFree
+          ? h('button', { type: 'button', className: 'btn btn-ghost btn-sm', onClick: onOpenSettings }, 'Własny klucz')
           : null
       ),
       h(
@@ -273,6 +305,7 @@ export function createAiFollowUpController({ store, onOpenSettings }) {
       ),
       thread.turns.length ? msgContainer : null,
       thread.error ? h('div', { className: 'error-banner' }, thread.error) : null,
+      lowQuotaBanner,
       h(
         'div',
         { className: 'followup-composer' },

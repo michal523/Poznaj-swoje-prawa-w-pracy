@@ -1,0 +1,25 @@
+# Konfiguracja darmowego proxy AI dla Atlas Prawa Pracy (Cloudflare Workers)
+# Nie wpisuj tutaj OPENROUTER_API_KEY! Dodaj go jako zaszyfrowany Secret w panelu Cloudflare
+# lub poleceniem: npx wrangler secret put OPENROUTER_API_KEY
+
+name = "atlas-prawa-ai-proxy"
+main = "worker.js"
+compatibility_date = "2025-11-01"
+
+[vars]
+# Dozwolone adresy stron (bez gwiazdki *). Oddzielaj przecinkiem.
+ALLOWED_ORIGINS = "https://michal523.github.io,http://localhost:5173,http://127.0.0.1:5173,http://localhost:4173,http://127.0.0.1:4173"
+
+# Kolejka wyłącznie darmowych modeli OpenRouter (Worker blokuje wszystko spoza :free / openrouter/free).
+OPENROUTER_MODELS = "z-ai/glm-5.3:free,nvidia/nemotron-3-ultra-550b-a55b:free,openrouter/free"
+
+# Limit na urządzenie: 8 pytań na 6 godzin (21600 s) + ochrona przed spamem 4 pytania / min.
+RATE_LIMIT_MAX = "8"
+RATE_LIMIT_WINDOW_SEC = "21600"
+BURST_LIMIT_MAX = "4"
+
+# Odkomentuj i wklej ID po utworzeniu KV namespace: `npx wrangler kv namespace create QUOTA_KV`
+# lub podepnij zmienną QUOTA_KV w panelu Cloudflare -> Worker -> Settings -> Bindings.
+# [[kv_namespaces]]
+# binding = "QUOTA_KV"
+# id = "WKLEJ_TUTAJ_ID_KV"

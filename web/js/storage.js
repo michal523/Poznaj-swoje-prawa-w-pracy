@@ -3,10 +3,21 @@
 
 import { uuid } from './dom.js';
 import { providerById } from './catalog.js';
+import {
+  DEFAULT_PROXY_URL,
+  DEFAULT_FREE_MODEL_LABEL,
+  PUBLIC_FREE_PROVIDER_ID,
+  DEFAULT_QUOTA_LIMIT,
+  DEFAULT_QUOTA_WINDOW_SEC,
+  formatFreeModelName
+} from './config.js';
 
 const STORAGE_KEY_DATA = 'atlas_prawa_web_data_v1';
 const STORAGE_KEY_AI = 'atlas_prawa_web_ai_profiles_v1';
 const STORAGE_KEY_THEME = 'atlas_prawa_web_theme_v1';
+const STORAGE_KEY_DEVICE = 'atlas_prawa_web_device_id_v1';
+const STORAGE_KEY_QUOTA = 'atlas_prawa_web_quota_v1';
+const STORAGE_KEY_PROXY = 'atlas_prawa_web_proxy_url_v1';
 
 const defaultData = () => ({
   progress: {}, // { [questionId]: { timesAnswered, timesCorrect, needsReview, flashcardMastered, lastAnsweredAt, explanation?, legalBasis? } }
@@ -50,7 +61,38 @@ export class AtlasStore {
     this.data = safeReadJson(STORAGE_KEY_DATA, defaultData);
     this.ai = safeReadJson(STORAGE_KEY_AI, defaultAiState);
     this.theme = localStorage.getItem(STORAGE_KEY_THEME) || 'system';
+    this.deviceId = this._loadOrCreateDeviceId();
+    this.quota = safeReadJson(STORAGE_KEY_QUOTA, () => ({
+      limit: DEFAULT_QUOTA_LIMIT,
+      remaining: DEFAULT_QUOTA_LIMIT,
+      resetAt: 0,
+      windowSec: DEFAULT_QUOTA_WINDOW_SEC,
+      lastModel: '',
+      scope: 'device',
+      updatedAt: 0
+    }));
+    this.customProxyUrl = this._safeReadString(STORAGE_KEY_PROXY);
     this.listeners = new Set();
+  }
+
+  _safeReadString(key) {
+    try {
+      return String(localStorage.getItem(key) || '').trim();
+    } catch {
+      return '';
+    }
+  }
+
+  _loadOrCreateDeviceId() {
+    try {
+      const existing = localStorage.getItem(STORAGE_KEY_DEVICE);
+      if (existing && /^[a-zA-Z0-9_-]{8,80}$/.test(existing)) return existing;
+      const fresh = `dev-${uuid()}`.slice(0, 48);
+      localStorage.setItem(STORAGE_KEY_DEVICE, fresh);
+      return fresh;
+    } catch {
+      return `dev-${Date.now()}`;
+    }
   }
 
   subscribe(fn) {
@@ -455,20 +497,115 @@ export class AtlasStore {
     this.saveData();
   }
 
+  // Built-in public free AI (Cloudflare Worker proxy -> OpenRouter :free)
+  getEffectiveProxyUrl() {
+    return (this.customProxyUrl || DEFAULT_PROXY_URL || '').trim().replace(/\/+$/, '');
+  }
+
+  setCustomProxyUrl(url) {
+    const clean = String(url || '').trim().replace(/\/+$/, '');
+    this.customProxyUrl = clean;
+    try {
+      if (clean) localStorage.setItem(STORAGE_KEY_PROXY, clean);
+      else localStorage.removeItem(STORAGE_KEY_PROXY);
+    } catch { /* ignore */ }
+    this.notify();
+  }
+
+  isPublicFreeConfigured() {
+    return Boolean(this.getEffectiveProxyUrl());
+  }
+
+  getDeviceId() {
+    return this.deviceId;
+  }
+
+  getQuotaState() {
+    const now = Date.now();
+    // Jeśli okno czasowe odnowienia właśnie minęło lokalnie, odśwież licznik optymistycznie
+    // (serwer i tak pozostaje jedynym źródłem prawdy).
+    if (this.quota.resetAt > 0 && this.quota.resetAt <= now && this.quota.scope === 'device') {
+      return {
+        ...this.quota,
+        remaining: this.quota.limit || DEFAULT_QUOTA_LIMIT,
+        resetAt: 0,
+        expiredLocally: true
+      };
+    }
+    return this.quota;
+  }
+
+  updateQuotaState({ limit, remaining, resetAt, windowSec, lastModel, scope = 'device' }) {
+    const next = {
+      ...this.quota,
+      limit: Number.isFinite(Number(limit)) ? Math.max(1, Number(limit)) : (this.quota.limit || DEFAULT_QUOTA_LIMIT),
+      remaining: Number.isFinite(Number(remaining)) ? Math.max(0, Number(remaining)) : this.quota.remaining,
+      resetAt: Number.isFinite(Number(resetAt)) ? Number(resetAt) : this.quota.resetAt,
+      windowSec: Number.isFinite(Number(windowSec)) ? Number(windowSec) : (this.quota.windowSec || DEFAULT_QUOTA_WINDOW_SEC),
+      lastModel: lastModel !== undefined ? String(lastModel || '') : this.quota.lastModel,
+      scope: scope || this.quota.scope || 'device',
+      updatedAt: Date.now()
+    };
+    this.quota = next;
+    safeWriteJson(STORAGE_KEY_QUOTA, next);
+    this.notify();
+  }
+
+  getPublicFreeProfile() {
+    const proxyUrl = this.getEffectiveProxyUrl();
+    if (!proxyUrl) return null;
+    const model = this.quota?.lastModel || '';
+    return {
+      id: PUBLIC_FREE_PROVIDER_ID,
+      name: 'Darmowe AI',
+      providerType: PUBLIC_FREE_PROVIDER_ID,
+      modelId: model ? formatFreeModelName(model) : 'OpenRouter Free',
+      rawModelId: model,
+      baseUrl: proxyUrl,
+      apiKey: '',
+      isPublicFree: true
+    };
+  }
+
   // AI Profiles (stored strictly separately from backup exports)
   getAiProfiles() {
     return this.ai.profiles;
   }
 
+  // Returns ONLY a user-supplied BYOK profile if selected (null when using public free mode).
   getActiveAiProfile() {
-    if (!this.ai.activeProfileId) return null;
+    if (!this.ai.activeProfileId || this.ai.activeProfileId === PUBLIC_FREE_PROVIDER_ID) return null;
     return this.ai.profiles.find((p) => p.id === this.ai.activeProfileId) || null;
   }
 
+  // Returns active BYOK profile, OR built-in public free virtual profile when configured.
+  getEffectiveAiProfile() {
+    const byok = this.getActiveAiProfile();
+    if (byok) return byok;
+    return this.getPublicFreeProfile();
+  }
+
+  isUsingPublicFree() {
+    return !this.getActiveAiProfile() && this.isPublicFreeConfigured();
+  }
+
+  selectPublicFreeMode() {
+    this.ai.activeProfileId = PUBLIC_FREE_PROVIDER_ID;
+    this.saveAi();
+  }
+
   getActiveModelLabel() {
-    const active = this.getActiveAiProfile();
-    if (!active) return 'Skonfiguruj API AI';
-    return `${active.name} • ${active.modelId}`;
+    const byok = this.getActiveAiProfile();
+    if (byok) return `${byok.name} • ${byok.modelId}`;
+    if (this.isPublicFreeConfigured()) {
+      const q = this.getQuotaState();
+      const shortModel = q.lastModel ? formatFreeModelName(q.lastModel) : 'OpenRouter Free';
+      if (q.updatedAt > 0 && Number.isFinite(q.remaining)) {
+        return `Darmowe AI • ${q.remaining}/${q.limit} (${shortModel})`;
+      }
+      return DEFAULT_FREE_MODEL_LABEL;
+    }
+    return 'Tryb offline / Dodaj klucz';
   }
 
   maskedKeyHint(profile) {

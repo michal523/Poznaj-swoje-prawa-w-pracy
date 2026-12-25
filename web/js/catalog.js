@@ -105,10 +105,10 @@ export const AI_PROVIDERS = [
     id: 'OPENROUTER',
     displayName: 'OpenRouter',
     defaultBaseUrl: 'https://openrouter.ai/api/v1',
-    defaultModel: 'google/gemini-2.5-flash',
-    suggestedModels: ['google/gemini-2.5-flash', 'openai/gpt-4o-mini', 'anthropic/claude-3.5-sonnet'],
+    defaultModel: 'z-ai/glm-5.3:free',
+    suggestedModels: ['z-ai/glm-5.3:free', 'nvidia/nemotron-3-ultra-550b-a55b:free', 'openrouter/free', 'google/gemini-2.5-flash'],
     requiresApiKey: true,
-    note: 'Jeden klucz do wielu modeli (w tym darmowych) z openrouter.ai.'
+    note: 'Jeden klucz do wysokiej jakości modeli :free (GLM 5.3, Nemotron Ultra, openrouter/free) — ustaw limit 0 $ na kluczu.'
   },
   {
     id: 'ANTHROPIC',
@@ -131,6 +131,17 @@ export const AI_PROVIDERS = [
 ];
 
 export function providerById(id) {
+  if (id === 'PUBLIC_FREE') {
+    return {
+      id: 'PUBLIC_FREE',
+      displayName: 'Darmowe AI (OpenRouter Free)',
+      defaultBaseUrl: '',
+      defaultModel: 'z-ai/glm-5.3:free',
+      suggestedModels: ['z-ai/glm-5.3:free', 'nvidia/nemotron-3-ultra-550b-a55b:free', 'openrouter/free'],
+      requiresApiKey: false,
+      note: 'Wbudowane bezkluczowe AI działające przez bezpieczne proxy Cloudflare Worker.'
+    };
+  }
   return AI_PROVIDERS.find((p) => p.id === id) || AI_PROVIDERS[0];
 }
 

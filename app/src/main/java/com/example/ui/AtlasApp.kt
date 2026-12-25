@@ -195,7 +195,7 @@ fun AtlasApp(container: AtlasAppContainer) {
                                         contentDescription = label
                                     )
                                 },
-                                label = { Text(label) },
+                                label = { Text(label, maxLines = 1) },
                                 modifier = Modifier.testTag(dest.testTag)
                             )
                         }

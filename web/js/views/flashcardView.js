@@ -2,7 +2,7 @@ import { CATEGORIES, categoryById, pastelForCategory } from '../catalog.js';
 import { renderOfflineExplanationCard, createAiFollowUpController } from './aiFollowUpPanel.js';
 import { clear, h, svgIcon, ICONS } from '../dom.js';
 
-export function createFlashcardView({ store, onOpenSettings }) {
+export function createFlashcardView({ store, onOpenSettings, onOpenByokGuide = null }) {
   let state = {
     categoryId: null,
     needsReviewOnly: false,
@@ -10,7 +10,7 @@ export function createFlashcardView({ store, onOpenSettings }) {
     index: 0,
     flipped: false
   };
-  const followUp = createAiFollowUpController({ store, onOpenSettings });
+  const followUp = createAiFollowUpController({ store, onOpenSettings, onOpenByokGuide });
   const container = h('div', { className: 'flashcard-shell' });
 
   function cancelAi() {

@@ -1,9 +1,9 @@
 import { CATEGORIES, categoryById, pastelForCategory } from '../catalog.js';
-import { generateQuizDraft, formatAiError } from '../aiClient.js';
+import { generateQuizDraft, formatAiError, isQuotaLimitError } from '../aiClient.js';
 import { renderOfflineExplanationCard, createAiFollowUpController } from './aiFollowUpPanel.js';
 import { clear, h, svgIcon, ICONS, showToast, formatDuration, formatDate } from '../dom.js';
 
-export function createQuizView({ store, onOpenSettings }) {
+export function createQuizView({ store, onOpenSettings, onOpenByokGuide = null }) {
   let state = {
     mode: 'hub', // 'hub' | 'session' | 'summary' | 'builder'
     session: null,
@@ -12,7 +12,7 @@ export function createQuizView({ store, onOpenSettings }) {
     aiError: ''
   };
   let timerId = null;
-  const followUp = createAiFollowUpController({ store, onOpenSettings });
+  const followUp = createAiFollowUpController({ store, onOpenSettings, onOpenByokGuide });
   const container = h('div');
 
   function stopTimer() {
@@ -542,7 +542,7 @@ export function createQuizView({ store, onOpenSettings }) {
 
   function renderBuilder() {
     const b = state.builder;
-    const activeProfile = store.getActiveAiProfile();
+    const activeProfile = store.getEffectiveAiProfile();
 
     const generateWithAi = async () => {
       const topic = (b.aiTopic || b.title).trim();
@@ -552,7 +552,8 @@ export function createQuizView({ store, onOpenSettings }) {
         return;
       }
       if (!activeProfile) {
-        onOpenSettings();
+        if (onOpenByokGuide) onOpenByokGuide({ reason: 'PROXY_UNCONFIGURED' });
+        else onOpenSettings();
         return;
       }
       state.aiBusy = true;
@@ -563,7 +564,9 @@ export function createQuizView({ store, onOpenSettings }) {
           profile: activeProfile,
           topic,
           categoryName: categoryById(b.categoryId).name,
-          questionCount: b.aiCount
+          questionCount: b.aiCount,
+          deviceId: store.getDeviceId(),
+          onQuotaUpdate: (q) => store.updateQuotaState(q)
         });
         const quiz = store.saveCustomQuiz({
           title: draft.title || topic,
@@ -576,6 +579,9 @@ export function createQuizView({ store, onOpenSettings }) {
         startSession({ mode: 'CUSTOM', title: quiz.title, categoryId: quiz.categoryId, questions: quiz.questions });
       } catch (err) {
         state.aiError = formatAiError(err);
+        if (isQuotaLimitError(err) && onOpenByokGuide) {
+          onOpenByokGuide({ reason: err.code, quota: store.getQuotaState() });
+        }
       } finally {
         state.aiBusy = false;
         render();
